@@ -1,0 +1,10 @@
+[
+ {"capability":"code","source":"PyQt6 desktop app (11 screens)","outcome":"rebuild as web app","status":"in_progress","next_action":"port screens"},
+ {"capability":"schema","source":"local SQLite (10 tables)","outcome":"migrate to Lovable Cloud with per-user rows","status":"in_progress","next_action":"create tables"},
+ {"capability":"records","source":"~/.orcamento_familiar/dados.db on each buyer's computer","outcome":"no central records exist; users import via backup/spreadsheet","status":"accepted","next_action":"none"},
+ {"capability":"auth","source":"none (single-user desktop)","outcome":"add email/password accounts so each family's data is private","status":"in_progress","next_action":"build sign-in"},
+ {"capability":"spreadsheet import/export","source":"openpyxl","outcome":"port to browser","status":"in_progress","next_action":"port"},
+ {"capability":"backup/restore","source":"file copy of SQLite","outcome":"JSON backup download/restore","status":"in_progress","next_action":"port"},
+ {"capability":"desktop packaging","source":"PyInstaller scripts","outcome":"replaced by web hosting","status":"accepted","next_action":"none"},
+ {"capability":"secrets/providers/webhooks/schedules","source":"none","outcome":"none present","status":"verified","next_action":"none"}
+]

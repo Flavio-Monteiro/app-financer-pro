@@ -10,33 +10,193 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalisesRouteImport } from './routes/analises'
+import { Route as AnotacoesRouteImport } from './routes/anotacoes'
+import { Route as CadastrosRouteImport } from './routes/cadastros'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as ControleRouteImport } from './routes/controle'
+import { Route as DividasRouteImport } from './routes/dividas'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as GuiaRouteImport } from './routes/guia'
+import { Route as LancamentosRouteImport } from './routes/lancamentos'
+import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
+import { Route as ReservasRouteImport } from './routes/reservas'
+import { Route as SimuladorRouteImport } from './routes/simulador'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnalisesRoute = AnalisesRouteImport.update({
+  id: '/analises',
+  path: '/analises',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnotacoesRoute = AnotacoesRouteImport.update({
+  id: '/anotacoes',
+  path: '/anotacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosRoute = CadastrosRouteImport.update({
+  id: '/cadastros',
+  path: '/cadastros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ControleRoute = ControleRouteImport.update({
+  id: '/controle',
+  path: '/controle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DividasRoute = DividasRouteImport.update({
+  id: '/dividas',
+  path: '/dividas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiaRoute = GuiaRouteImport.update({
+  id: '/guia',
+  path: '/guia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LancamentosRoute = LancamentosRouteImport.update({
+  id: '/lancamentos',
+  path: '/lancamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NovaSenhaRoute = NovaSenhaRouteImport.update({
+  id: '/nova-senha',
+  path: '/nova-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservasRoute = ReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SimuladorRoute = SimuladorRouteImport.update({
+  id: '/simulador',
+  path: '/simulador',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analises': typeof AnalisesRoute
+  '/anotacoes': typeof AnotacoesRoute
+  '/cadastros': typeof CadastrosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/controle': typeof ControleRoute
+  '/dividas': typeof DividasRoute
+  '/entrar': typeof EntrarRoute
+  '/guia': typeof GuiaRoute
+  '/lancamentos': typeof LancamentosRoute
+  '/nova-senha': typeof NovaSenhaRoute
+  '/reservas': typeof ReservasRoute
+  '/simulador': typeof SimuladorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analises': typeof AnalisesRoute
+  '/anotacoes': typeof AnotacoesRoute
+  '/cadastros': typeof CadastrosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/controle': typeof ControleRoute
+  '/dividas': typeof DividasRoute
+  '/entrar': typeof EntrarRoute
+  '/guia': typeof GuiaRoute
+  '/lancamentos': typeof LancamentosRoute
+  '/nova-senha': typeof NovaSenhaRoute
+  '/reservas': typeof ReservasRoute
+  '/simulador': typeof SimuladorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analises': typeof AnalisesRoute
+  '/anotacoes': typeof AnotacoesRoute
+  '/cadastros': typeof CadastrosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/controle': typeof ControleRoute
+  '/dividas': typeof DividasRoute
+  '/entrar': typeof EntrarRoute
+  '/guia': typeof GuiaRoute
+  '/lancamentos': typeof LancamentosRoute
+  '/nova-senha': typeof NovaSenhaRoute
+  '/reservas': typeof ReservasRoute
+  '/simulador': typeof SimuladorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/analises'
+    | '/anotacoes'
+    | '/cadastros'
+    | '/configuracoes'
+    | '/controle'
+    | '/dividas'
+    | '/entrar'
+    | '/guia'
+    | '/lancamentos'
+    | '/nova-senha'
+    | '/reservas'
+    | '/simulador'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/analises'
+    | '/anotacoes'
+    | '/cadastros'
+    | '/configuracoes'
+    | '/controle'
+    | '/dividas'
+    | '/entrar'
+    | '/guia'
+    | '/lancamentos'
+    | '/nova-senha'
+    | '/reservas'
+    | '/simulador'
+  id:
+    | '__root__'
+    | '/'
+    | '/analises'
+    | '/anotacoes'
+    | '/cadastros'
+    | '/configuracoes'
+    | '/controle'
+    | '/dividas'
+    | '/entrar'
+    | '/guia'
+    | '/lancamentos'
+    | '/nova-senha'
+    | '/reservas'
+    | '/simulador'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalisesRoute: typeof AnalisesRoute
+  AnotacoesRoute: typeof AnotacoesRoute
+  CadastrosRoute: typeof CadastrosRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
+  ControleRoute: typeof ControleRoute
+  DividasRoute: typeof DividasRoute
+  EntrarRoute: typeof EntrarRoute
+  GuiaRoute: typeof GuiaRoute
+  LancamentosRoute: typeof LancamentosRoute
+  NovaSenhaRoute: typeof NovaSenhaRoute
+  ReservasRoute: typeof ReservasRoute
+  SimuladorRoute: typeof SimuladorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +208,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/analises': {
+      id: '/analises'
+      path: '/analises'
+      fullPath: '/analises'
+      preLoaderRoute: typeof AnalisesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anotacoes': {
+      id: '/anotacoes'
+      path: '/anotacoes'
+      fullPath: '/anotacoes'
+      preLoaderRoute: typeof AnotacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros': {
+      id: '/cadastros'
+      path: '/cadastros'
+      fullPath: '/cadastros'
+      preLoaderRoute: typeof CadastrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/controle': {
+      id: '/controle'
+      path: '/controle'
+      fullPath: '/controle'
+      preLoaderRoute: typeof ControleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dividas': {
+      id: '/dividas'
+      path: '/dividas'
+      fullPath: '/dividas'
+      preLoaderRoute: typeof DividasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guia': {
+      id: '/guia'
+      path: '/guia'
+      fullPath: '/guia'
+      preLoaderRoute: typeof GuiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lancamentos': {
+      id: '/lancamentos'
+      path: '/lancamentos'
+      fullPath: '/lancamentos'
+      preLoaderRoute: typeof LancamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nova-senha': {
+      id: '/nova-senha'
+      path: '/nova-senha'
+      fullPath: '/nova-senha'
+      preLoaderRoute: typeof NovaSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reservas': {
+      id: '/reservas'
+      path: '/reservas'
+      fullPath: '/reservas'
+      preLoaderRoute: typeof ReservasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/simulador': {
+      id: '/simulador'
+      path: '/simulador'
+      fullPath: '/simulador'
+      preLoaderRoute: typeof SimuladorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalisesRoute: AnalisesRoute,
+  AnotacoesRoute: AnotacoesRoute,
+  CadastrosRoute: CadastrosRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
+  ControleRoute: ControleRoute,
+  DividasRoute: DividasRoute,
+  EntrarRoute: EntrarRoute,
+  GuiaRoute: GuiaRoute,
+  LancamentosRoute: LancamentosRoute,
+  NovaSenhaRoute: NovaSenhaRoute,
+  ReservasRoute: ReservasRoute,
+  SimuladorRoute: SimuladorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
