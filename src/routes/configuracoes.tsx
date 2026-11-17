@@ -35,7 +35,7 @@ function Pagina() {
           <div className="grid gap-1.5"><Label htmlFor="fam">Nome da família / perfil</Label><Input id="fam" value={f.familia} onChange={(e) => setF({ ...f, familia: e.target.value })} /></div>
           <div className="grid gap-1.5"><Label>Tema</Label><Select value={f.tema} onValueChange={(t) => setF({ ...f, tema: t })}><SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="light">Claro</SelectItem><SelectItem value="dark">Escuro</SelectItem></SelectContent></Select></div>
-          {num("teto", "Teto mensal dos gastos variáveis")}{num("varp", "Variáveis estimados (meses futuros)")}{num("fatp", "Faturas estimadas (meses futuros)")}{num("comp", "Limite de parcelas + faturas na renda (%)", "%")}
+          {num("teto", "Teto mensal dos gastos variáveis")}{num("varp", "Estimativa de variáveis (só informativa)")}{num("fatp", "Estimativa de faturas (só informativa)")}{num("comp", "Limite de parcelas + faturas na renda (%)", "%")}
         </div>
         <Button variant="hero" className="mt-4" disabled={ocupado} onClick={() => rodar(async () => {
           await salvarPrefs(user.id, { familia: f.familia, tema: f.tema, teto_variaveis: f.teto, var_projetado: f.varp, fat_projetado: f.fatp, teto_comprometimento: f.comp / 100 });

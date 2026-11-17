@@ -26,7 +26,7 @@ export async function carregarDados(): Promise<Dados> {
   if (pref.error) throw pref.error;
   const p = pref.data;
   const prefs: Prefs = p ? { familia: p.familia, tema: p.tema, teto_variaveis: Number(p.teto_variaveis), var_projetado: Number(p.var_projetado),
-    fat_projetado: Number(p.fat_projetado), teto_comprometimento: Number(p.teto_comprometimento), boas_vindas: p.boas_vindas } : { ...PREFS_PADRAO };
+    fat_projetado: Number(p.fat_projetado), teto_comprometimento: Number(p.teto_comprometimento), boas_vindas: p.boas_vindas, divisao: (Array.isArray(p.divisao) ? p.divisao : []) as Prefs["divisao"] } : { ...PREFS_PADRAO };
   const d = Object.fromEntries(TABELAS.map((t, i) => [t, rest[i]])) as unknown as Omit<Dados, "prefs">;
   return { prefs, ...d };
 }

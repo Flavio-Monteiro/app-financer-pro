@@ -1,0 +1,1 @@
+ALTER TABLE public.preferencias ADD COLUMN divisao jsonb NOT NULL DEFAULT '[]'::jsonb;

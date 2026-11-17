@@ -1,13 +1,13 @@
 import { createContext, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LogOut, Menu, Moon, Sun } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, LogOut, Menu, Moon, Sun } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useDados, useRecarregar, salvarPrefs } from "@/lib/dados";
-import { mesesLista, nomeMes, type Dados } from "@/lib/finance";
+import { mesAtual, nomeMes, type Dados } from "@/lib/finance";
 import { setMes, useMes } from "@/lib/mes-store";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
@@ -17,23 +17,43 @@ const AppCtx = createContext<Ctx | null>(null);
 export const useApp = () => { const c = useContext(AppCtx); if (!c) throw new Error("useApp fora do AppShell"); return c; };
 
 export const NAV = [
-  { secao: "Dia a dia", itens: [{ to: "/", e: "🏠", n: "Início" }, { to: "/lancamentos", e: "⭐", n: "Lançamentos" }] },
+  { secao: "Dia a dia", itens: [{ to: "/", e: "🏠", n: "Início" }] },
+  { secao: "Despesas", itens: [{ to: "/lancamentos", e: "🛒", n: "Despesas Variáveis" }, { to: "/fixas", e: "🏠", n: "Despesas Fixas" }, { to: "/parceladas", e: "☰", n: "Parceladas" }, { to: "/dividas", e: "🧾", n: "Dívidas" }] },
   { secao: "Acompanhar", itens: [{ to: "/controle", e: "🚦", n: "Controle & Cortes" }, { to: "/analises", e: "📈", n: "Análises" }] },
-  { secao: "Planejar", itens: [{ to: "/reservas", e: "🎯", n: "Reservas & Metas" }, { to: "/simulador", e: "🧮", n: "Simulador" }, { to: "/dividas", e: "🧾", n: "Dívidas" }] },
-  { secao: "Organizar", itens: [{ to: "/anotacoes", e: "📝", n: "Anotações" }, { to: "/cadastros", e: "⚙️", n: "Cadastros" }, { to: "/configuracoes", e: "🔧", n: "Configurações" }, { to: "/guia", e: "📘", n: "Guia de uso" }] },
+  { secao: "Planejar", itens: [{ to: "/reservas", e: "🎯", n: "Reservas & Metas" }, { to: "/simulador", e: "🧮", n: "Simulador" }] },
+  { secao: "Organizar", itens: [{ to: "/anotacoes", e: "📝", n: "Anotações" }, { to: "/cadastros", e: "💰", n: "Rendas & Categorias" }, { to: "/configuracoes", e: "🔧", n: "Configurações" }, { to: "/guia", e: "📘", n: "Guia de uso" }] },
 ] as const;
 
-function MesSelect({ dados, variante }: { dados: Dados; variante: "side" | "header" }) {
-  const mes = useMes(); const ms = mesesLista(dados);
+const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+function MesSelect({ variante }: { dados: Dados; variante: "side" | "header" }) {
+  const mes = useMes(); const [aberto, setAberto] = useState(false); const [ano, setAno] = useState(Number(mes.slice(0, 4)));
+  const hoje = mesAtual();
   return (
-    <Select value={mes} onValueChange={setMes}>
-      <SelectTrigger aria-label="Mês em análise" className={variante === "side"
-        ? "border-on-dark/20 bg-on-dark/10 font-bold text-side-text"
-        : "min-w-52 border-none bg-card font-bold text-head1 dark:text-foreground"}>
-        <SelectValue>📅 {nomeMes(mes)}</SelectValue>
-      </SelectTrigger>
-      <SelectContent className="max-h-80">{ms.map((m) => <SelectItem key={m} value={m}>{nomeMes(m)}</SelectItem>)}</SelectContent>
-    </Select>
+    <Popover open={aberto} onOpenChange={(o) => { setAberto(o); if (o) setAno(Number(mes.slice(0, 4))); }}>
+      <PopoverTrigger asChild>
+        <button aria-label="Mês em análise" className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold ${variante === "side"
+          ? "border border-on-dark/20 bg-on-dark/10 text-side-text" : "min-w-52 bg-card text-head1 dark:text-foreground"}`}>
+          <CalendarDays className="size-4" /><span className="flex-1 text-left">{nomeMes(mes)}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72 p-3" align="start">
+        <div className="mb-3 flex items-center justify-between">
+          <Button size="icon" variant="ghost" aria-label="Ano anterior" onClick={() => setAno(ano - 1)}><ChevronLeft /></Button>
+          <span className="font-black">{ano}</span>
+          <Button size="icon" variant="ghost" aria-label="Próximo ano" onClick={() => setAno(ano + 1)}><ChevronRight /></Button>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {MESES_CURTOS.map((n, i) => {
+            const m = `${ano}-${String(i + 1).padStart(2, "0")}`; const sel = m === mes;
+            return (
+              <button key={m} onClick={() => { setMes(m); setAberto(false); }}
+                className={`rounded-lg py-2 text-sm font-semibold capitalize transition-colors ${sel ? "bg-primary text-primary-foreground" : m === hoje ? "border border-primary text-primary hover:bg-blue1" : "hover:bg-blue1"}`}>{n}</button>
+            );
+          })}
+        </div>
+        <Button variant="soft" size="sm" className="mt-3 w-full" onClick={() => { setMes(hoje); setAberto(false); }}>Ir para o mês atual</Button>
+      </PopoverContent>
+    </Popover>
   );
 }
 

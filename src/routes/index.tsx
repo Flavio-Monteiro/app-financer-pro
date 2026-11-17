@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
   component: () => (
     <AppShell titulo="Orçamento da Família" emoji="👪" sub={({ dados, mes }) => {
       const r = resumo(dados, mes);
-      return <>{dados.prefs.familia || "Mês em análise"}: <b>{nomeMes(mes)}</b>{r.projetado ? " (projetado)" : ""} — escolha outro mês ao lado.</>;
+      return <>{dados.prefs.familia || "Mês em análise"}: <b>{nomeMes(mes)}</b> — escolha outro mês ao lado.</>;
     }}><Inicio /></AppShell>
   ),
 });
@@ -78,7 +78,7 @@ function Inicio() {
       <Secao icone="📊">Para onde vai o dinheiro neste mês</Secao>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi titulo="Despesas fixas" icone="⌂" cor="cyan" valor={brl(r.fixas)} sub={`${pct(r.fixas / rec)} da renda · ${r.n_fixas} conta(s)`} />
-        <Kpi titulo="Gastos variáveis" icone="🛒" cor="red" valor={brl(r.variaveis)} sub={`${pct(r.variaveis / rec)} da renda · ${r.projetado ? "estimado" : "lançados"}`} />
+        <Kpi titulo="Gastos variáveis" icone="🛒" cor="red" valor={brl(r.variaveis)} sub={`${pct(r.variaveis / rec)} da renda · ${r.projetado && r.estimado ? `estimativa ${brl(r.estimado)} (não somada)` : "já gastos"}`} />
         <Kpi titulo="Parcelas" icone="☰" cor="blue" valor={brl(r.parcelas)} sub={`${pct(r.parcelas / rec)} da renda · ${r.n_parc} ativo(s)`} />
         <Kpi titulo="Faturas de cartão" icone="▭" cor="teal" valor={brl(r.faturas)} sub={`${pct(r.faturas / rec)} da renda`} />
       </div>

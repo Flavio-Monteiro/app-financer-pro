@@ -12,9 +12,9 @@ import { brl, dataBR, hojeISO, type Lancamento } from "@/lib/finance";
 import { excluir } from "@/lib/dados";
 
 export const Route = createFileRoute("/lancamentos")({
-  head: () => ({ meta: [{ title: "Lançamentos — Orçamento Familiar Pro" }, { name: "description", content: "Anote compras, faturas de cartão e receitas extras do mês." },
-    { property: "og:title", content: "Lançamentos — Orçamento Familiar Pro" }, { property: "og:description", content: "Anote compras, faturas de cartão e receitas extras do mês." }] }),
-  component: () => <AppShell titulo="Lançamentos" emoji="⭐" sub="Anote cada compra, fatura ou receita extra. O mês é calculado pela data."><Pagina /></AppShell>,
+  head: () => ({ meta: [{ title: "Despesas Variáveis — Orçamento Familiar Pro" }, { name: "description", content: "Anote compras, faturas de cartão e receitas extras do mês." },
+    { property: "og:title", content: "Despesas Variáveis — Orçamento Familiar Pro" }, { property: "og:description", content: "Anote compras, faturas de cartão e receitas extras do mês." }] }),
+  component: () => <AppShell titulo="Despesas Variáveis" emoji="🛒" sub="Gastos do dia a dia, faturas do cartão e receitas extras. O mês é calculado pela data."><Pagina /></AppShell>,
 });
 
 function Pagina() {
@@ -35,7 +35,7 @@ function Pagina() {
         <Kpi titulo="Receitas extras" icone="＋" cor="teal" valor={brl(soma(rs.filter((r) => r.bloco === "Receita extra")))} sub="somadas à renda do mês" />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="hero" onClick={() => setDlg({})}><Plus /> Novo lançamento</Button>
+        <Button variant="hero" onClick={() => setDlg({})}><Plus /> Nova despesa</Button>
         <Button variant="soft" onClick={() => { const l = um(); if (l) setDlg({ v: l, id: l.id }); }}><Pencil /> Editar</Button>
         <Button variant="soft" onClick={() => { const l = um(); if (l) setDlg({ v: { ...l, data: hojeISO() } }); }}><Copy /> Duplicar</Button>
         <Button variant="danger" onClick={async () => {

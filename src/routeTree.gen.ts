@@ -17,9 +17,11 @@ import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as ControleRouteImport } from './routes/controle'
 import { Route as DividasRouteImport } from './routes/dividas'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as FixasRouteImport } from './routes/fixas'
 import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
+import { Route as ParceladasRouteImport } from './routes/parceladas'
 import { Route as ReservasRouteImport } from './routes/reservas'
 import { Route as SimuladorRouteImport } from './routes/simulador'
 
@@ -63,6 +65,11 @@ const EntrarRoute = EntrarRouteImport.update({
   path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FixasRoute = FixasRouteImport.update({
+  id: '/fixas',
+  path: '/fixas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuiaRoute = GuiaRouteImport.update({
   id: '/guia',
   path: '/guia',
@@ -76,6 +83,11 @@ const LancamentosRoute = LancamentosRouteImport.update({
 const NovaSenhaRoute = NovaSenhaRouteImport.update({
   id: '/nova-senha',
   path: '/nova-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParceladasRoute = ParceladasRouteImport.update({
+  id: '/parceladas',
+  path: '/parceladas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReservasRoute = ReservasRouteImport.update({
@@ -98,9 +110,11 @@ export interface FileRoutesByFullPath {
   '/controle': typeof ControleRoute
   '/dividas': typeof DividasRoute
   '/entrar': typeof EntrarRoute
+  '/fixas': typeof FixasRoute
   '/guia': typeof GuiaRoute
   '/lancamentos': typeof LancamentosRoute
   '/nova-senha': typeof NovaSenhaRoute
+  '/parceladas': typeof ParceladasRoute
   '/reservas': typeof ReservasRoute
   '/simulador': typeof SimuladorRoute
 }
@@ -113,9 +127,11 @@ export interface FileRoutesByTo {
   '/controle': typeof ControleRoute
   '/dividas': typeof DividasRoute
   '/entrar': typeof EntrarRoute
+  '/fixas': typeof FixasRoute
   '/guia': typeof GuiaRoute
   '/lancamentos': typeof LancamentosRoute
   '/nova-senha': typeof NovaSenhaRoute
+  '/parceladas': typeof ParceladasRoute
   '/reservas': typeof ReservasRoute
   '/simulador': typeof SimuladorRoute
 }
@@ -129,9 +145,11 @@ export interface FileRoutesById {
   '/controle': typeof ControleRoute
   '/dividas': typeof DividasRoute
   '/entrar': typeof EntrarRoute
+  '/fixas': typeof FixasRoute
   '/guia': typeof GuiaRoute
   '/lancamentos': typeof LancamentosRoute
   '/nova-senha': typeof NovaSenhaRoute
+  '/parceladas': typeof ParceladasRoute
   '/reservas': typeof ReservasRoute
   '/simulador': typeof SimuladorRoute
 }
@@ -146,9 +164,11 @@ export interface FileRouteTypes {
     | '/controle'
     | '/dividas'
     | '/entrar'
+    | '/fixas'
     | '/guia'
     | '/lancamentos'
     | '/nova-senha'
+    | '/parceladas'
     | '/reservas'
     | '/simulador'
   fileRoutesByTo: FileRoutesByTo
@@ -161,9 +181,11 @@ export interface FileRouteTypes {
     | '/controle'
     | '/dividas'
     | '/entrar'
+    | '/fixas'
     | '/guia'
     | '/lancamentos'
     | '/nova-senha'
+    | '/parceladas'
     | '/reservas'
     | '/simulador'
   id:
@@ -176,9 +198,11 @@ export interface FileRouteTypes {
     | '/controle'
     | '/dividas'
     | '/entrar'
+    | '/fixas'
     | '/guia'
     | '/lancamentos'
     | '/nova-senha'
+    | '/parceladas'
     | '/reservas'
     | '/simulador'
   fileRoutesById: FileRoutesById
@@ -192,9 +216,11 @@ export interface RootRouteChildren {
   ControleRoute: typeof ControleRoute
   DividasRoute: typeof DividasRoute
   EntrarRoute: typeof EntrarRoute
+  FixasRoute: typeof FixasRoute
   GuiaRoute: typeof GuiaRoute
   LancamentosRoute: typeof LancamentosRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
+  ParceladasRoute: typeof ParceladasRoute
   ReservasRoute: typeof ReservasRoute
   SimuladorRoute: typeof SimuladorRoute
 }
@@ -257,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fixas': {
+      id: '/fixas'
+      path: '/fixas'
+      fullPath: '/fixas'
+      preLoaderRoute: typeof FixasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guia': {
       id: '/guia'
       path: '/guia'
@@ -276,6 +309,13 @@ declare module '@tanstack/react-router' {
       path: '/nova-senha'
       fullPath: '/nova-senha'
       preLoaderRoute: typeof NovaSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parceladas': {
+      id: '/parceladas'
+      path: '/parceladas'
+      fullPath: '/parceladas'
+      preLoaderRoute: typeof ParceladasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reservas': {
@@ -304,9 +344,11 @@ const rootRouteChildren: RootRouteChildren = {
   ControleRoute: ControleRoute,
   DividasRoute: DividasRoute,
   EntrarRoute: EntrarRoute,
+  FixasRoute: FixasRoute,
   GuiaRoute: GuiaRoute,
   LancamentosRoute: LancamentosRoute,
   NovaSenhaRoute: NovaSenhaRoute,
+  ParceladasRoute: ParceladasRoute,
   ReservasRoute: ReservasRoute,
   SimuladorRoute: SimuladorRoute,
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resumo, parcelasMes, aporteNecessario, quitar, addMeses, brl, verificacoes, PREFS_PADRAO, type Dados } from "./finance";
+import { resumo, parcelasMes, aporteNecessario, quitar, addMeses, brl, verificacoes, PREFS_PADRAO, divisaoRenda, type Dados } from "./finance";
 
 const base = (): Dados => ({ prefs: { ...PREFS_PADRAO, teto_variaveis: 1000 }, rendas: [{ id: "r", nome: "Salário", valor: 3000 }], categorias: [],
   lancamentos: [{ id: "l1", data: "2026-11-03", descricao: "Mercado", categoria: "Alimentação", classificacao: "Essencial", bloco: "Variável", valor: 400, obs: "" },
@@ -20,11 +20,19 @@ describe("regras do orçamento", () => {
   it("conta fixa sai depois do mês de fim", () => {
     expect(resumo(base(), "2026-12", "2026-11").fixas).toBe(0);
   });
-  it("meses futuros sem lançamentos usam os valores estimados", () => {
-    const d = base(); d.prefs.var_projetado = 900;
+  it("teto e estimativas não contam como despesa quando nada foi gasto", () => {
+    const d = base(); d.prefs.var_projetado = 900; d.prefs.teto_variaveis = 1500;
     const r = resumo(d, "2027-01", "2026-11");
-    expect(r.projetado).toBe(true);
-    expect(r.variaveis).toBe(900);
+    expect(r.variaveis).toBe(0);
+    expect(r.despesas).toBe(0);
+    expect(r.estimado).toBe(900);
+  });
+  it("divide a renda pelos percentuais escolhidos", () => {
+    const d = base(); d.prefs.divisao = [{ nome: "Essencial", pct: 40 }, { nome: "Lazer", pct: 15 }, { nome: "Investimentos", pct: 45 }];
+    const r = divisaoRenda(d);
+    expect(r.itens.map((x) => x.valor)).toEqual([1200, 450, 1350]);
+    expect(r.totalPct).toBe(100);
+    expect(r.livre).toBe(0);
   });
   it("parcela avança sozinha e some depois da última", () => {
     expect(parcelasMes(base(), "2026-12")[0]).toMatchObject({ n: 3, restantes: 1 });

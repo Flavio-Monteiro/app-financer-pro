@@ -8,6 +8,13 @@
       "when": 1794730722607,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794902768012,
+      "tag": "0001_divisao_renda",
+      "breakpoints": true
     }
   ]
 }

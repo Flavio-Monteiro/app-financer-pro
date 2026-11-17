@@ -4,7 +4,8 @@ export const CLASSIF = ["Essencial", "Não Essencial"] as const;
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const MESES_LONGO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
-export type Prefs = { familia: string; tema: string; teto_variaveis: number; var_projetado: number; fat_projetado: number; teto_comprometimento: number; boas_vindas: boolean };
+export type Divisao = { nome: string; pct: number };
+export type Prefs = { divisao: Divisao[]; familia: string; tema: string; teto_variaveis: number; var_projetado: number; fat_projetado: number; teto_comprometimento: number; boas_vindas: boolean };
 export type Renda = { id: string; nome: string; valor: number };
 export type Categoria = { id: string; nome: string; classificacao: string; limite: number };
 export type Lancamento = { id: string; data: string; descricao: string; categoria: string; classificacao: string; bloco: string; valor: number; obs: string };
@@ -17,7 +18,7 @@ export type Nota = { id: string; titulo: string; conteudo: string; fixada: boole
 export type Dados = { prefs: Prefs; rendas: Renda[]; categorias: Categoria[]; lancamentos: Lancamento[]; fixas: Fixa[]; parcelados: Parcelado[]; metas: Meta[]; movimentos: Movimento[]; dividas: Divida[]; notas: Nota[] };
 export type Nivel = "good" | "warn" | "bad";
 
-export const PREFS_PADRAO: Prefs = { familia: "", tema: "light", teto_variaveis: 0, var_projetado: 0, fat_projetado: 0, teto_comprometimento: 0.3, boas_vindas: false };
+export const PREFS_PADRAO: Prefs = { divisao: [], familia: "", tema: "light", teto_variaveis: 0, var_projetado: 0, fat_projetado: 0, teto_comprometimento: 0.3, boas_vindas: false };
 
 export function brl(v: number, sinal = false) {
   v = Number(v) || 0;
@@ -73,14 +74,24 @@ export function resumo(d: Dados, m: string, hoje = mesAtual()) {
   const receitas = rendaBase(d) + sum("Receita extra");
   const fx = fixasMes(d, m); const fixas = fx.reduce((s, f) => s + Number(f.valor), 0);
   const parc = parcelasMes(d, m); const parcelas = parc.reduce((s, p) => s + Number(p.valor), 0);
-  const variaveis = projetado ? Number(d.prefs.var_projetado) : sum("Variável");
-  const faturas = projetado ? Number(d.prefs.fat_projetado) : sum("Fatura");
+  // Only what was really spent counts. The variable-spending limit and the future estimates are shown apart, never as an expense.
+  const variaveis = sum("Variável");
+  const faturas = sum("Fatura");
+  const estimado = projetado ? Number(d.prefs.var_projetado) + Number(d.prefs.fat_projetado) : 0;
   const despesas = fixas + parcelas + variaveis + faturas;
   const teto = Number(d.prefs.teto_variaveis) || 0;
   const aporte = d.metas.reduce((s, x) => s + Number(x.aporte || 0), 0);
   const saldo = receitas - despesas;
-  return { mes: m, receitas, fixas, parcelas, variaveis, faturas, despesas, saldo, projetado, n_fixas: fx.length, n_parc: parc.length, teto,
+  return { mes: m, receitas, fixas, parcelas, variaveis, faturas, despesas, saldo, projetado, estimado, n_fixas: fx.length, n_parc: parc.length, teto,
     pode_gastar: teto ? teto - variaveis : 0, aporte_planejado: aporte, falta_cortar: Math.max(0, aporte - saldo) };
+}
+
+/** Splits the registered monthly income by the user's percentages. */
+export function divisaoRenda(d: Dados) {
+  const renda = rendaBase(d);
+  const itens = (d.prefs.divisao ?? []).map((x) => ({ ...x, valor: (renda * (Number(x.pct) || 0)) / 100 }));
+  const total = itens.reduce((s, x) => s + (Number(x.pct) || 0), 0);
+  return { renda, itens, totalPct: total, livre: renda - itens.reduce((s, x) => s + x.valor, 0) };
 }
 
 export type Gasto = { desc: string; cat: string; classif: string; tipo: string; valor: number };
