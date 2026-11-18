@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+<!-- AGENT-MEMORY:BEGIN -->
+- All budget math lives in src/lib/finance.ts as pure functions with tests in finance.test.ts — keeps rules from the original desktop app verifiable.
+- App data is loaded once per user via dadosQuery (src/lib/dados.ts) and every page computes from it client-side; writes go straight to Cloud tables protected by per-user RLS — mirrors the original single-file app simply.
+- Pages wrap themselves in AppShell (auth guard, sidebar, mobile tab bar, month store) instead of a layout route — keeps "/" as the dashboard.
+- tsconfig strictness extras (noUncheckedIndexedAccess, exactOptionalPropertyTypes, etc.) are off — the ported code relies on loose indexing.
+<!-- AGENT-MEMORY:END -->

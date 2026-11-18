@@ -1,6 +1,6 @@
 import { createContext, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, ChevronLeft, ChevronRight, LogOut, Menu, Moon, Sun } from "lucide-react";
+import { Download, CalendarDays, ChevronLeft, ChevronRight, LogOut, Menu, Moon, Sun, Home, ShoppingCart, Target, ChartPie } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,9 +8,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDados, useRecarregar, salvarPrefs } from "@/lib/dados";
 import { mesAtual, nomeMes, type Dados } from "@/lib/finance";
 import { setMes, useMes } from "@/lib/mes-store";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
+
+type BIP = Event & { prompt: () => Promise<void> };
+function useInstalar() {
+  const [ev, setEv] = useState<BIP | null>(null);
+  useEffect(() => { const h = (e: Event) => { e.preventDefault(); setEv(e as BIP); }; window.addEventListener("beforeinstallprompt", h); return () => window.removeEventListener("beforeinstallprompt", h); }, []);
+  return ev ? async () => { await ev.prompt(); setEv(null); } : null;
+}
 
 type Ctx = { user: User; dados: Dados; mes: string; recarregar: () => Promise<void> };
 const AppCtx = createContext<Ctx | null>(null);
@@ -32,7 +39,7 @@ function MesSelect({ variante }: { dados: Dados; variante: "side" | "header" }) 
     <Popover open={aberto} onOpenChange={(o) => { setAberto(o); if (o) setAno(Number(mes.slice(0, 4))); }}>
       <PopoverTrigger asChild>
         <button aria-label="Mês em análise" className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold ${variante === "side"
-          ? "border border-on-dark/20 bg-on-dark/10 text-side-text" : "min-w-52 bg-card text-head1 dark:text-foreground"}`}>
+          ? "border border-on-dark/20 bg-on-dark/10 text-side-text" : "md:min-w-52 bg-card text-head1 dark:text-foreground"}`}>
           <CalendarDays className="size-4" /><span className="flex-1 text-left">{nomeMes(mes)}</span>
         </button>
       </PopoverTrigger>
@@ -60,7 +67,7 @@ function MesSelect({ variante }: { dados: Dados; variante: "side" | "header" }) 
 function Sidebar({ dados, user, onNav }: { dados: Dados; user: User; onNav?: () => void }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const recarregar = useRecarregar(); const nav = useNavigate();
-  const escuro = dados.prefs.tema === "dark";
+  const escuro = dados.prefs.tema === "dark"; const instalar = useInstalar();
   return (
     <div className="flex h-full flex-col gap-1 bg-sidebar-grad px-3 pb-4 pt-5 text-side-text">
       <div className="mb-3 flex items-center gap-3 px-1"><Logo className="size-11" /><div className="text-lg font-black leading-tight">Orçamento<br />Familiar</div></div>
@@ -82,6 +89,7 @@ function Sidebar({ dados, user, onNav }: { dados: Dados; user: User; onNav?: () 
           </div>
         ))}
       </nav>
+      {instalar && <button className="flex items-center justify-center gap-2 rounded-lg bg-primary2 py-2 text-sm font-bold text-on-dark" onClick={instalar}><Download className="size-4" /> Instalar app</button>}
       <button className="flex items-center justify-center gap-2 rounded-lg border border-on-dark/20 bg-on-dark/10 py-2 text-sm font-semibold hover:bg-on-dark/20"
         onClick={async () => { await salvarPrefs(user.id, { tema: escuro ? "light" : "dark" }); await recarregar(); }}>
         {escuro ? <Sun className="size-4" /> : <Moon className="size-4" />}{escuro ? "Tema claro" : "Tema escuro"}
@@ -102,14 +110,14 @@ function Interno({ user, titulo, emoji, sub, comMes, children }: { user: User } 
     <AppCtx.Provider value={ctx}>
       <div className="flex min-h-screen">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 md:block"><Sidebar dados={dados} user={user} /></aside>
-        <main className="min-w-0 flex-1 p-4 md:p-7">
-          <div className="mb-3 flex items-center md:hidden">
-            <Sheet open={aberto} onOpenChange={setAberto}>
-              <SheetTrigger asChild><Button variant="soft" size="icon" aria-label="Abrir menu"><Menu /></Button></SheetTrigger>
-              <SheetContent side="left" className="w-72 border-none p-0"><SheetTitle className="sr-only">Menu</SheetTitle><Sidebar dados={dados} user={user} onNav={() => setAberto(false)} /></SheetContent>
-            </Sheet>
+        <main className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:p-7 md:pb-7">
+          {/* Mobile: compact sticky app bar */}
+          <div className="sticky top-0 z-30 flex items-center gap-3 bg-header-grad px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-on-dark shadow-soft md:hidden">
+            <span className="text-2xl">{emoji}</span>
+            <h1 className="min-w-0 flex-1 truncate text-lg font-black">{titulo}</h1>
+            {comMes && <MesSelect dados={dados} variante="header" />}
           </div>
-          <header className="mb-5 flex flex-wrap items-center gap-5 rounded-2xl bg-header-grad px-6 py-5 text-on-dark shadow-soft">
+          <header className="mb-5 hidden flex-wrap items-center gap-5 rounded-2xl bg-header-grad px-6 py-5 text-on-dark shadow-soft md:flex">
             <div className="text-4xl">{emoji}</div>
             <div className="min-w-0 flex-1 border-l border-on-dark/30 pl-5">
               <h1 className="text-2xl font-black md:text-3xl">{titulo}</h1>
@@ -117,10 +125,28 @@ function Interno({ user, titulo, emoji, sub, comMes, children }: { user: User } 
             </div>
             {comMes && <MesSelect dados={dados} variante="header" />}
           </header>
-          <div className="grid gap-5">{typeof children === "function" ? children(ctx) : children}</div>
+          <div className="px-4 pt-4 md:hidden"><p className="mb-1 text-xs text-muted-foreground">{typeof sub === "function" ? sub(ctx) : sub}</p></div>
+          <div className="grid gap-4 p-4 md:gap-5 md:p-0">{typeof children === "function" ? children(ctx) : children}</div>
         </main>
+        <TabBar onMais={() => setAberto(true)} />
+        <Sheet open={aberto} onOpenChange={setAberto}>
+          <SheetContent side="left" className="w-72 border-none p-0"><SheetTitle className="sr-only">Menu</SheetTitle><Sidebar dados={dados} user={user} onNav={() => setAberto(false)} /></SheetContent>
+        </Sheet>
       </div>
     </AppCtx.Provider>
+  );
+}
+
+const TABS = [{ to: "/", e: Home, n: "Início" }, { to: "/lancamentos", e: ShoppingCart, n: "Despesas" }, { to: "/reservas", e: Target, n: "Metas" }, { to: "/analises", e: ChartPie, n: "Análises" }] as const;
+function TabBar({ onMais }: { onMais: () => void }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const item = "flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition-colors active:scale-95";
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      {TABS.map((t) => { const on = path === t.to; const I = t.e;
+        return <Link key={t.to} to={t.to} className={`${item} ${on ? "text-primary" : "text-muted-foreground"}`}><I className="size-6" strokeWidth={on ? 2.5 : 2} />{t.n}</Link>; })}
+      <button onClick={onMais} className={`${item} text-muted-foreground`}><Menu className="size-6" />Mais</button>
+    </nav>
   );
 }
 
