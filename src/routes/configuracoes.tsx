@@ -12,8 +12,8 @@ import { carregarExemplo } from "@/lib/exemplo";
 import { exportarExcel, fazerBackup, importarPlanilha, restaurarBackup } from "@/lib/arquivos";
 
 export const Route = createFileRoute("/configuracoes")({
-  head: () => ({ meta: [{ title: "Configurações — Orçamento Familiar Pro" }, { name: "description", content: "Preferências, limites do orçamento, importação, exportação e backup." },
-    { property: "og:title", content: "Configurações — Orçamento Familiar Pro" }, { property: "og:description", content: "Preferências, limites do orçamento, importação, exportação e backup." }] }),
+  head: () => ({ meta: [{ title: "Configurações — Finanças Familiar PRO" }, { name: "description", content: "Preferências, limites do orçamento, importação, exportação e backup." },
+    { property: "og:title", content: "Configurações — Finanças Familiar PRO" }, { property: "og:description", content: "Preferências, limites do orçamento, importação, exportação e backup." }] }),
   component: () => <AppShell comMes={false} titulo="Configurações" emoji="🔧" sub="Preferências, limites do orçamento e seus dados (importar, exportar, backup)."><Pagina /></AppShell>,
 });
 

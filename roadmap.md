@@ -6,3 +6,7 @@
 - [x] Income split percentages (e.g. Essencial 40%, Lazer 15%, Investimentos 45%), auto values from registered income
 - [x] Variable-spending limit must not count as an expense when nothing was spent
 - [x] Tabs: Despesas Variáveis / Fixas / Parceladas (move out of Lançamentos/Cadastros)
+- [ ] Redesign interface to match the attached "Painel Financeiro Familiar Moderno" image
+- [ ] Income types: Outras Rendas, Rendas Extraordinárias, Benefícios (VA/VR) kept apart from fixed salary
+- [ ] VA/VR: not money income, own control (received, used, balance); review dashboard/cash flow/reports
+- [ ] Controle & Cortes: "O que fazer" column editable by the user

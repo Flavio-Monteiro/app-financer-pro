@@ -6,7 +6,10 @@ const MESES_LONGO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
 
 export type Divisao = { nome: string; pct: number };
 export type Prefs = { divisao: Divisao[]; familia: string; tema: string; teto_variaveis: number; var_projetado: number; fat_projetado: number; teto_comprometimento: number; boas_vindas: boolean };
-export type Renda = { id: string; nome: string; valor: number };
+export const TIPOS_RENDA = ["Salário fixo", "Outras Rendas", "Rendas Extraordinárias", "Benefícios"] as const;
+export type Renda = { id: string; nome: string; valor: number; tipo: string; mes: string | null };
+export type BeneficioMov = { id: string; beneficio: string; tipo: string; data: string; valor: number; descricao: string };
+export type Acao = { id: string; mes: string; chave: string; texto: string };
 export type Categoria = { id: string; nome: string; classificacao: string; limite: number };
 export type Lancamento = { id: string; data: string; descricao: string; categoria: string; classificacao: string; bloco: string; valor: number; obs: string };
 export type Fixa = { id: string; item: string; categoria: string; classificacao: string; valor: number; inicio: string | null; fim: string | null; obs: string };
@@ -15,7 +18,7 @@ export type Meta = { id: string; nome: string; alvo: number; prazo: string | nul
 export type Movimento = { id: string; meta_id: string; data: string; tipo: string; valor: number; obs: string };
 export type Divida = { id: string; descricao: string; saldo: number; taxa: number; pagamento: number };
 export type Nota = { id: string; titulo: string; conteudo: string; fixada: boolean; atualizada: string };
-export type Dados = { prefs: Prefs; rendas: Renda[]; categorias: Categoria[]; lancamentos: Lancamento[]; fixas: Fixa[]; parcelados: Parcelado[]; metas: Meta[]; movimentos: Movimento[]; dividas: Divida[]; notas: Nota[] };
+export type Dados = { prefs: Prefs; rendas: Renda[]; categorias: Categoria[]; lancamentos: Lancamento[]; fixas: Fixa[]; parcelados: Parcelado[]; metas: Meta[]; movimentos: Movimento[]; dividas: Divida[]; notas: Nota[]; beneficio_movs: BeneficioMov[]; controle_acoes: Acao[] };
 export type Nivel = "good" | "warn" | "bad";
 
 export const PREFS_PADRAO: Prefs = { divisao: [], familia: "", tema: "light", teto_variaveis: 0, var_projetado: 0, fat_projetado: 0, teto_comprometimento: 0.3, boas_vindas: false };
@@ -48,7 +51,27 @@ export function dataBR(iso: string) {
 }
 export const diasNoMes = (m: string) => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo, 0).getDate(); };
 
-export const rendaBase = (d: Dados) => d.rendas.reduce((s, r) => s + Number(r.valor), 0);
+/** An income counts in month m when it has no month (recurring) or its month is m. Benefits (VA/VR) are never money income. */
+const rendaNoMes = (r: Renda, m?: string) => r.tipo !== "Benefícios" && (!r.mes || r.mes === m);
+const somaTipo = (d: Dados, m: string | undefined, tipo: string) => d.rendas.filter((r) => (r.tipo || "Salário fixo") === tipo && rendaNoMes({ ...r, tipo }, m)).reduce((s, r) => s + Number(r.valor), 0);
+/** Recurring money income (salary + recurring other income). Used for the income split. */
+export const rendaBase = (d: Dados) => d.rendas.filter((r) => r.tipo !== "Benefícios" && !r.mes).reduce((s, r) => s + Number(r.valor), 0);
+export const salarioFixo = (d: Dados) => d.rendas.filter((r) => (r.tipo || "Salário fixo") === "Salário fixo" && !r.mes).reduce((s, r) => s + Number(r.valor), 0);
+export function rendasDoMes(d: Dados, m: string) {
+  const salario = somaTipo(d, m, "Salário fixo"); const outras = somaTipo(d, m, "Outras Rendas"); const extraordinarias = somaTipo(d, m, "Rendas Extraordinárias");
+  return { salario, outras, extraordinarias, total: salario + outras + extraordinarias };
+}
+/** VA/VR control: received, used and available balance — kept outside the money balance. */
+export function saldoBeneficios(d: Dados, m?: string) {
+  return ["VA", "VR"].map((b) => {
+    const movs = d.beneficio_movs.filter((x) => x.beneficio === b);
+    const doMes = m ? movs.filter((x) => x.data.slice(0, 7) === m) : movs;
+    const rec = (a: BeneficioMov[]) => a.filter((x) => x.tipo === "Recebimento").reduce((s, x) => s + Number(x.valor), 0);
+    const uso = (a: BeneficioMov[]) => a.filter((x) => x.tipo === "Uso").reduce((s, x) => s + Number(x.valor), 0);
+    const previsto = d.rendas.filter((r) => r.tipo === "Benefícios" && r.nome.toUpperCase().includes(b)).reduce((s, r) => s + Number(r.valor), 0);
+    return { beneficio: b, previsto, recebidoMes: rec(doMes), usadoMes: uso(doMes), saldo: rec(movs) - uso(movs) };
+  });
+}
 export const fixasMes = (d: Dados, m: string) => d.fixas.filter((f) => (!f.inicio || f.inicio <= m) && (!f.fim || f.fim >= m));
 export function parcelasMes(d: Dados, m: string) {
   const out: (Parcelado & { n: number; restantes: number })[] = [];
@@ -71,7 +94,8 @@ export function resumo(d: Dados, m: string, hoje = mesAtual()) {
   const tem = lanc.some((l) => l.bloco !== "Receita extra");
   const projetado = !tem && m > hoje;
   const sum = (b: string) => lanc.filter((l) => l.bloco === b).reduce((s, l) => s + Number(l.valor), 0);
-  const receitas = rendaBase(d) + sum("Receita extra");
+  const rm = rendasDoMes(d, m);
+  const receitas = rm.total + sum("Receita extra");
   const fx = fixasMes(d, m); const fixas = fx.reduce((s, f) => s + Number(f.valor), 0);
   const parc = parcelasMes(d, m); const parcelas = parc.reduce((s, p) => s + Number(p.valor), 0);
   // Only what was really spent counts. The variable-spending limit and the future estimates are shown apart, never as an expense.
@@ -82,7 +106,7 @@ export function resumo(d: Dados, m: string, hoje = mesAtual()) {
   const teto = Number(d.prefs.teto_variaveis) || 0;
   const aporte = d.metas.reduce((s, x) => s + Number(x.aporte || 0), 0);
   const saldo = receitas - despesas;
-  return { mes: m, receitas, fixas, parcelas, variaveis, faturas, despesas, saldo, projetado, estimado, n_fixas: fx.length, n_parc: parc.length, teto,
+  return { mes: m, salario: rm.salario, outras_rendas: rm.outras, extraordinarias: rm.extraordinarias, receitas_extras: sum("Receita extra"), receitas, fixas, parcelas, variaveis, faturas, despesas, saldo, projetado, estimado, n_fixas: fx.length, n_parc: parc.length, teto,
     pode_gastar: teto ? teto - variaveis : 0, aporte_planejado: aporte, falta_cortar: Math.max(0, aporte - saldo) };
 }
 

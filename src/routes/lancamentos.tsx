@@ -12,8 +12,8 @@ import { brl, dataBR, hojeISO, type Lancamento } from "@/lib/finance";
 import { excluir } from "@/lib/dados";
 
 export const Route = createFileRoute("/lancamentos")({
-  head: () => ({ meta: [{ title: "Despesas Variáveis — Orçamento Familiar Pro" }, { name: "description", content: "Anote compras, faturas de cartão e receitas extras do mês." },
-    { property: "og:title", content: "Despesas Variáveis — Orçamento Familiar Pro" }, { property: "og:description", content: "Anote compras, faturas de cartão e receitas extras do mês." }] }),
+  head: () => ({ meta: [{ title: "Despesas Variáveis — Finanças Familiar PRO" }, { name: "description", content: "Anote compras, faturas de cartão e receitas extras do mês." },
+    { property: "og:title", content: "Despesas Variáveis — Finanças Familiar PRO" }, { property: "og:description", content: "Anote compras, faturas de cartão e receitas extras do mês." }] }),
   component: () => <AppShell titulo="Despesas Variáveis" emoji="🛒" sub="Gastos do dia a dia, faturas do cartão e receitas extras. O mês é calculado pela data."><Pagina /></AppShell>,
 });
 

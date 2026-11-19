@@ -1,15 +1,38 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Textarea } from "@/components/ui/textarea";
 import { AppShell, useApp } from "@/components/app/AppShell";
 import { corNivel, Kpi, Secao, Tabela } from "@/components/app/ui";
 import { brl, gastosDetalhados, lancMes, pct, resumo, verificacoes } from "@/lib/finance";
 
 export const Route = createFileRoute("/controle")({
-  head: () => ({ meta: [{ title: "Controle & Cortes — Orçamento Familiar Pro" }, { name: "description", content: "Semáforo do mês com 8 verificações e onde dá para economizar." },
-    { property: "og:title", content: "Controle & Cortes — Orçamento Familiar Pro" }, { property: "og:description", content: "Semáforo do mês com 8 verificações e onde dá para economizar." }] }),
+  head: () => ({ meta: [{ title: "Controle & Cortes — Finanças Familiar PRO" }, { name: "description", content: "Semáforo do mês com 8 verificações e onde dá para economizar." },
+    { property: "og:title", content: "Controle & Cortes — Finanças Familiar PRO" }, { property: "og:description", content: "Semáforo do mês com 8 verificações e onde dá para economizar." }] }),
   component: () => <AppShell titulo="Controle & Cortes" emoji="🚦" sub="Semáforo do mês: verde = OK · amarelo = atenção · vermelho = perigo. E onde dá para economizar."><Pagina /></AppShell>,
 });
 
 const NOME = { good: "● OK", warn: "● ATENÇÃO", bad: "● PERIGO" };
+function AcaoEditavel({ chave, sugestao }: { chave: string; sugestao: string }) {
+  const { dados, mes, recarregar } = useApp();
+  const atual = dados.controle_acoes.find((a) => a.mes === mes && a.chave === chave);
+  const [txt, setTxt] = useState(atual?.texto ?? "");
+  const [visto, setVisto] = useState(atual?.texto ?? "");
+  if ((atual?.texto ?? "") !== visto) { setVisto(atual?.texto ?? ""); setTxt(atual?.texto ?? ""); }
+  async function gravar() {
+    if (txt === (atual?.texto ?? "")) return;
+    const { error } = await supabase.from("controle_acoes").upsert({ mes, chave, texto: txt, updated_at: new Date().toISOString() } as never, { onConflict: "user_id,mes,chave" });
+    if (error) toast.error(error.message); else { toast.success("Anotado ✔"); await recarregar(); }
+  }
+  return (
+    <div className="grid min-w-56 gap-1" onClick={(e) => e.stopPropagation()}>
+      <Textarea rows={2} value={txt} placeholder="Digite o que você vai fazer…" aria-label={`O que vou fazer: ${chave}`} onChange={(e) => setTxt(e.target.value)} onBlur={gravar} className="min-h-14 bg-card text-sm" />
+      <span className="text-xs text-muted-foreground">💡 {sugestao}</span>
+    </div>
+  );
+}
+
 function Pagina() {
   const { dados, mes } = useApp();
   const cs = verificacoes(dados, mes).map((c, i) => ({ ...c, id: String(i) })); const ok = cs.filter((c) => c.nivel === "good").length;
@@ -29,7 +52,7 @@ function Pagina() {
       </div>
       <Secao icone="🚦">Semáforo — está tudo sob controle?</Secao>
       <Tabela rows={cs} cols={[{ titulo: "Verificação", render: (c) => c.nome }, { titulo: "Resultado", render: (c) => c.resultado }, { titulo: "Meta / limite", render: (c) => c.meta },
-        { titulo: "Situação", render: (c) => NOME[c.nivel], className: (c) => `font-bold whitespace-nowrap ${corNivel[c.nivel]}` }, { titulo: "O que fazer", render: (c) => c.acao }]} />
+        { titulo: "Situação", render: (c) => NOME[c.nivel], className: (c) => `font-bold whitespace-nowrap ${corNivel[c.nivel]}` }, { titulo: "O que vou fazer", render: (c) => <AcaoEditavel chave={c.nome} sugestao={c.acao} /> }]} />
       <Secao icone="✂">Onde posso economizar (gastos não essenciais)</Secao>
       <p className="-mt-3 text-sm text-muted-foreground">Sugestão: reduzir 30% de cada categoria não essencial. Ajuste à sua realidade.</p>
       <Tabela rows={cortes} vazio="Nenhum gasto não essencial neste mês." cols={[{ titulo: "Categoria", render: (x) => x.c }, { titulo: "Gasto no mês", render: (x) => x.v, dinheiro: true },

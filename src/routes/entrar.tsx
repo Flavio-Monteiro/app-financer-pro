@@ -11,9 +11,9 @@ import { Logo } from "@/components/app/Logo";
 
 export const Route = createFileRoute("/entrar")({
   head: () => ({ meta: [
-    { title: "Entrar — Orçamento Familiar Pro" },
+    { title: "Entrar — Finanças Familiar PRO" },
     { name: "description", content: "Acesse o orçamento da sua família de qualquer lugar." },
-    { property: "og:title", content: "Entrar — Orçamento Familiar Pro" },
+    { property: "og:title", content: "Entrar — Finanças Familiar PRO" },
     { property: "og:description", content: "Acesse o orçamento da sua família de qualquer lugar." },
   ] }),
   component: Entrar,
@@ -47,7 +47,7 @@ function Entrar() {
     <div className="grid min-h-screen place-items-center bg-sidebar-grad p-4">
       <div className="w-full max-w-sm rounded-2xl bg-card p-7 shadow-soft">
         <div className="mb-6 flex items-center gap-3"><Logo className="size-12" />
-          <div><div className="text-xl font-black leading-tight">Orçamento Familiar</div><div className="text-sm text-muted-foreground">o dinheiro da família, organizado</div></div></div>
+          <div><div className="text-xl font-black leading-tight">Finanças Familiar PRO</div><div className="text-sm text-muted-foreground">KRF Tecnologia &amp; Serviços</div></div></div>
         <form onSubmit={enviar} className="grid gap-3">
           <div className="grid gap-1.5"><Label htmlFor="email">E-mail</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           {modo !== "esqueci" && <div className="grid gap-1.5"><Label htmlFor="senha">Senha</Label><Input id="senha" type="password" required minLength={6} value={senha} onChange={(e) => setSenha(e.target.value)} /></div>}

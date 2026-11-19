@@ -5,8 +5,8 @@ import { Kpi } from "@/components/app/ui";
 import { addMeses, brl, CLASSIF, mesAtual, parcelasMes } from "@/lib/finance";
 
 export const Route = createFileRoute("/parceladas")({
-  head: () => ({ meta: [{ title: "Parceladas — Orçamento Familiar Pro" }, { name: "description", content: "Compras parceladas que avançam sozinhas a cada mês." },
-    { property: "og:title", content: "Parceladas — Orçamento Familiar Pro" }, { property: "og:description", content: "Compras parceladas que avançam sozinhas a cada mês." }] }),
+  head: () => ({ meta: [{ title: "Parceladas — Finanças Familiar PRO" }, { name: "description", content: "Compras parceladas que avançam sozinhas a cada mês." },
+    { property: "og:title", content: "Parceladas — Finanças Familiar PRO" }, { property: "og:description", content: "Compras parceladas que avançam sozinhas a cada mês." }] }),
   component: () => <AppShell titulo="Despesas Parceladas" emoji="☰" sub="A parcela avança sozinha a cada mês e some depois da última."><Pagina /></AppShell>,
 });
 

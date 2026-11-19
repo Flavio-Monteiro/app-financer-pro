@@ -13,8 +13,8 @@ import { CORES } from "@/lib/metas";
 import { salvar } from "@/lib/dados";
 
 export const Route = createFileRoute("/simulador")({
-  head: () => ({ meta: [{ title: "Simulador — Orçamento Familiar Pro" }, { name: "description", content: "Calcule quanto guardar por mês para chegar ao seu objetivo, com rendimento e inflação." },
-    { property: "og:title", content: "Simulador de objetivos — Orçamento Familiar Pro" }, { property: "og:description", content: "Calcule quanto guardar por mês para chegar ao seu objetivo." }] }),
+  head: () => ({ meta: [{ title: "Simulador — Finanças Familiar PRO" }, { name: "description", content: "Calcule quanto guardar por mês para chegar ao seu objetivo, com rendimento e inflação." },
+    { property: "og:title", content: "Simulador de objetivos — Finanças Familiar PRO" }, { property: "og:description", content: "Calcule quanto guardar por mês para chegar ao seu objetivo." }] }),
   component: () => <AppShell comMes={false} titulo="Simulador de objetivos" emoji="🧮" sub="Diga quanto quer ter e em quanto tempo: calculamos quanto guardar por mês."><Pagina /></AppShell>,
 });
 

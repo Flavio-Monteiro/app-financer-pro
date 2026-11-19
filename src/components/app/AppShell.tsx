@@ -70,7 +70,7 @@ function Sidebar({ dados, user, onNav }: { dados: Dados; user: User; onNav?: () 
   const escuro = dados.prefs.tema === "dark"; const instalar = useInstalar();
   return (
     <div className="flex h-full flex-col gap-1 bg-sidebar-grad px-3 pb-4 pt-5 text-side-text">
-      <div className="mb-3 flex items-center gap-3 px-1"><Logo className="size-11" /><div className="text-lg font-black leading-tight">Orçamento<br />Familiar</div></div>
+      <div className="mb-3 flex flex-col items-center gap-1 px-1 text-center"><Logo className="size-14" /><div className="text-xl font-black leading-tight">Finanças<br />Familiar PRO</div><div className="text-[11px] text-side-muted">KRF Tecnologia &amp; Serviços</div></div>
       <div className="px-2 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-widest text-side-muted">Mês em análise</div>
       <MesSelect dados={dados} variante="side" />
       <nav className="mt-1 flex-1 overflow-y-auto">
@@ -89,6 +89,7 @@ function Sidebar({ dados, user, onNav }: { dados: Dados; user: User; onNav?: () 
           </div>
         ))}
       </nav>
+      <div className="mt-2 flex items-center gap-2 rounded-xl border border-on-dark/15 bg-on-dark/5 p-3 text-xs font-semibold">💡<span>Planejamento hoje, tranquilidade amanhã!</span></div>
       {instalar && <button className="flex items-center justify-center gap-2 rounded-lg bg-primary2 py-2 text-sm font-bold text-on-dark" onClick={instalar}><Download className="size-4" /> Instalar app</button>}
       <button className="flex items-center justify-center gap-2 rounded-lg border border-on-dark/20 bg-on-dark/10 py-2 text-sm font-semibold hover:bg-on-dark/20"
         onClick={async () => { await salvarPrefs(user.id, { tema: escuro ? "light" : "dark" }); await recarregar(); }}>
@@ -117,16 +118,24 @@ function Interno({ user, titulo, emoji, sub, comMes, children }: { user: User } 
             <h1 className="min-w-0 flex-1 truncate text-lg font-black">{titulo}</h1>
             {comMes && <MesSelect dados={dados} variante="header" />}
           </div>
-          <header className="mb-5 hidden flex-wrap items-center gap-5 rounded-2xl bg-header-grad px-6 py-5 text-on-dark shadow-soft md:flex">
-            <div className="text-4xl">{emoji}</div>
-            <div className="min-w-0 flex-1 border-l border-on-dark/30 pl-5">
+          <header className="relative mb-5 hidden flex-wrap items-center gap-5 overflow-hidden rounded-2xl bg-header-grad px-6 py-6 text-on-dark shadow-soft md:flex">
+            <div aria-hidden className="pointer-events-none absolute bottom-0 right-56 hidden items-end gap-2 opacity-25 lg:flex">
+              {[28, 40, 54, 70, 88].map((h) => <span key={h} className="w-7 rounded-t-md bg-on-dark" style={{ height: h }} />)}
+            </div>
+            <div className="relative text-5xl">{emoji}</div>
+            <div className="relative min-w-0 flex-1 pl-2">
               <h1 className="text-2xl font-black md:text-3xl">{titulo}</h1>
               <p className="text-sm text-on-dark-muted">{typeof sub === "function" ? sub(ctx) : sub}</p>
             </div>
-            {comMes && <MesSelect dados={dados} variante="header" />}
+            {comMes && <div className="relative"><MesSelect dados={dados} variante="header" /></div>}
           </header>
           <div className="px-4 pt-4 md:hidden"><p className="mb-1 text-xs text-muted-foreground">{typeof sub === "function" ? sub(ctx) : sub}</p></div>
           <div className="grid gap-4 p-4 md:gap-5 md:p-0">{typeof children === "function" ? children(ctx) : children}</div>
+          <footer className="mt-8 hidden items-center gap-6 rounded-xl bg-side1 px-5 py-2.5 text-xs text-side-text md:flex">
+            <span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-good" />Dados sincronizados na nuvem</span>
+            <span className="font-semibold">Finanças Familiar PRO</span>
+            <span className="ml-auto italic">Cuidando do seu dinheiro, construindo seus sonhos! ♡</span>
+          </footer>
         </main>
         <TabBar onMais={() => setAberto(true)} />
         <Sheet open={aberto} onOpenChange={setAberto}>

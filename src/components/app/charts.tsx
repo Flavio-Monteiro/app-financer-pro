@@ -14,9 +14,14 @@ function Box({ children, h = 280 }: { children: ReactNode; h?: number }) {
   return <div style={{ height: h }}><ResponsiveContainer width="100%" height="100%">{children as never}</ResponsiveContainer></div>;
 }
 
-export function Rosca({ dados, centro }: { dados: { nome: string; valor: number }[]; centro?: string }) {
+export function Rosca({ dados, centro, semLegenda, cheia }: { dados: { nome: string; valor: number }[]; centro?: string; semLegenda?: boolean; cheia?: boolean }) {
   const tot = dados.reduce((s, d) => s + d.valor, 0);
-  if (tot <= 0) return <Vazio />;
+  if (tot <= 0) return semLegenda ? <div className="size-full rounded-full border-8 border-border" /> : <Vazio />;
+  if (semLegenda) return (
+    <ResponsiveContainer width="100%" height="100%"><PieChart>
+      <Pie data={dados} dataKey="valor" nameKey="nome" innerRadius={cheia ? 0 : "68%"} outerRadius="100%" stroke="var(--card)" strokeWidth={2} isAnimationActive={false}>
+        {dados.map((_, i) => <Cell key={i} fill={cheia ? COR[i % 10] : i === 0 ? COR[1] : COR[2]} />)}</Pie><Tooltip {...tt} /></PieChart></ResponsiveContainer>
+  );
   return (
     <div className="relative">
       <Box>

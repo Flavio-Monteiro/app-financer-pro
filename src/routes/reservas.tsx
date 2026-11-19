@@ -13,8 +13,8 @@ import { CORES, ICONES, projecaoMetas } from "@/lib/metas";
 import { excluir, salvar } from "@/lib/dados";
 
 export const Route = createFileRoute("/reservas")({
-  head: () => ({ meta: [{ title: "Reservas & Metas — Orçamento Familiar Pro" }, { name: "description", content: "Crie metas e reservas, registre depósitos e veja a previsão de conclusão." },
-    { property: "og:title", content: "Reservas & Metas — Orçamento Familiar Pro" }, { property: "og:description", content: "Crie metas e reservas, registre depósitos e veja a previsão de conclusão." }] }),
+  head: () => ({ meta: [{ title: "Reservas & Metas — Finanças Familiar PRO" }, { name: "description", content: "Crie metas e reservas, registre depósitos e veja a previsão de conclusão." },
+    { property: "og:title", content: "Reservas & Metas — Finanças Familiar PRO" }, { property: "og:description", content: "Crie metas e reservas, registre depósitos e veja a previsão de conclusão." }] }),
   component: () => <AppShell comMes={false} titulo="Reservas & Metas" emoji="🎯" sub="Crie quantas reservas e metas quiser: emergência, viagem, carro… Tudo editável."><Pagina /></AppShell>,
 });
 

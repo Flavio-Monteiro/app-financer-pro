@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/nova-senha")({
-  head: () => ({ meta: [{ title: "Nova senha — Orçamento Familiar Pro" }, { name: "description", content: "Crie uma nova senha de acesso." },
-    { property: "og:title", content: "Nova senha — Orçamento Familiar Pro" }, { property: "og:description", content: "Crie uma nova senha de acesso." }] }),
+  head: () => ({ meta: [{ title: "Nova senha — Finanças Familiar PRO" }, { name: "description", content: "Crie uma nova senha de acesso." },
+    { property: "og:title", content: "Nova senha — Finanças Familiar PRO" }, { property: "og:description", content: "Crie uma nova senha de acesso." }] }),
   component: NovaSenha,
 });
 

@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 
 export const Route = createFileRoute("/anotacoes")({
-  head: () => ({ meta: [{ title: "Anotações — Orçamento Familiar Pro" }, { name: "description", content: "Ideias, combinados da família, listas e lembretes com salvamento automático." },
-    { property: "og:title", content: "Anotações — Orçamento Familiar Pro" }, { property: "og:description", content: "Ideias, combinados da família, listas e lembretes." }] }),
+  head: () => ({ meta: [{ title: "Anotações — Finanças Familiar PRO" }, { name: "description", content: "Ideias, combinados da família, listas e lembretes com salvamento automático." },
+    { property: "og:title", content: "Anotações — Finanças Familiar PRO" }, { property: "og:description", content: "Ideias, combinados da família, listas e lembretes." }] }),
   component: () => <AppShell comMes={false} titulo="Anotações" emoji="📝" sub="Ideias, combinados da família, listas e lembretes. Salvo automaticamente."><Pagina /></AppShell>,
 });
 

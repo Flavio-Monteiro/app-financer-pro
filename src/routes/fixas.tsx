@@ -5,8 +5,8 @@ import { Kpi } from "@/components/app/ui";
 import { brl, CLASSIF, fixasMes } from "@/lib/finance";
 
 export const Route = createFileRoute("/fixas")({
-  head: () => ({ meta: [{ title: "Despesas Fixas — Orçamento Familiar Pro" }, { name: "description", content: "Aluguel, escola, internet e outras contas que se repetem todo mês." },
-    { property: "og:title", content: "Despesas Fixas — Orçamento Familiar Pro" }, { property: "og:description", content: "Contas que se repetem todo mês." }] }),
+  head: () => ({ meta: [{ title: "Despesas Fixas — Finanças Familiar PRO" }, { name: "description", content: "Aluguel, escola, internet e outras contas que se repetem todo mês." },
+    { property: "og:title", content: "Despesas Fixas — Finanças Familiar PRO" }, { property: "og:description", content: "Contas que se repetem todo mês." }] }),
   component: () => <AppShell titulo="Despesas Fixas" emoji="🏠" sub="Contas que se repetem todo mês. Cadastre uma vez: entram sozinhas em todos os meses."><Pagina /></AppShell>,
 });
 

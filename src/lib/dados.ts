@@ -2,12 +2,12 @@ import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-
 import { supabase } from "@/integrations/supabase/client";
 import { PREFS_PADRAO, type Dados, type Prefs } from "./finance";
 
-export const TABELAS = ["rendas", "categorias", "lancamentos", "fixas", "parcelados", "metas", "movimentos", "dividas", "notas"] as const;
+export const TABELAS = ["rendas", "categorias", "lancamentos", "fixas", "parcelados", "metas", "movimentos", "dividas", "notas", "beneficio_movs", "controle_acoes"] as const;
 export type Tabela = (typeof TABELAS)[number];
 
 const NUM: Record<string, string[]> = {
   rendas: ["valor"], categorias: ["limite"], lancamentos: ["valor"], fixas: ["valor"], parcelados: ["valor", "total", "taxa"],
-  metas: ["alvo", "aporte", "taxa", "inicial"], movimentos: ["valor"], dividas: ["saldo", "taxa", "pagamento"], notas: [],
+  metas: ["alvo", "aporte", "taxa", "inicial"], movimentos: ["valor"], dividas: ["saldo", "taxa", "pagamento"], notas: [], beneficio_movs: ["valor"], controle_acoes: [],
 };
 
 async function todas(t: Tabela) {
@@ -62,7 +62,7 @@ export async function garantirCategoria(d: Dados, nome: string, classificacao: s
 }
 /** Apaga os dados do orçamento (mantém categorias e preferências), como "limpar" no app original. */
 export async function limparTudo(userId: string) {
-  for (const t of ["movimentos", "metas", "rendas", "lancamentos", "fixas", "parcelados", "dividas", "notas"] as Tabela[]) {
+  for (const t of ["movimentos", "metas", "rendas", "lancamentos", "fixas", "parcelados", "dividas", "notas", "beneficio_movs", "controle_acoes"] as Tabela[]) {
     const { error } = await supabase.from(t).delete().eq("user_id", userId); if (error) throw error;
   }
 }

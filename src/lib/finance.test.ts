@@ -1,14 +1,30 @@
 import { describe, it, expect } from "vitest";
-import { resumo, parcelasMes, aporteNecessario, quitar, addMeses, brl, verificacoes, PREFS_PADRAO, divisaoRenda, type Dados } from "./finance";
+import { resumo, parcelasMes, aporteNecessario, quitar, addMeses, brl, verificacoes, PREFS_PADRAO, divisaoRenda, saldoBeneficios, salarioFixo, type Dados } from "./finance";
 
-const base = (): Dados => ({ prefs: { ...PREFS_PADRAO, teto_variaveis: 1000 }, rendas: [{ id: "r", nome: "Salário", valor: 3000 }], categorias: [],
+const base = (): Dados => ({ prefs: { ...PREFS_PADRAO, teto_variaveis: 1000 }, rendas: [{ id: "r", nome: "Salário", valor: 3000, tipo: "Salário fixo", mes: null }], categorias: [],
   lancamentos: [{ id: "l1", data: "2026-11-03", descricao: "Mercado", categoria: "Alimentação", classificacao: "Essencial", bloco: "Variável", valor: 400, obs: "" },
     { id: "l2", data: "2026-11-05", descricao: "Bico", categoria: "Outros", classificacao: "Essencial", bloco: "Receita extra", valor: 200, obs: "" }],
   fixas: [{ id: "f", item: "Aluguel", categoria: "Moradia", classificacao: "Essencial", valor: 1200, inicio: "2026-01", fim: "2026-11", obs: "" }],
   parcelados: [{ id: "p", item: "TV", categoria: "Lazer", classificacao: "Não Essencial", valor: 100, primeira: "2026-10", total: 3, taxa: 0 }],
-  metas: [{ id: "m", nome: "Reserva", alvo: 1000, prazo: null, aporte: 2000, taxa: 0, cor: "", icone: "", inicial: 0, criada: "" }], movimentos: [], dividas: [], notas: [] });
+  metas: [{ id: "m", nome: "Reserva", alvo: 1000, prazo: null, aporte: 2000, taxa: 0, cor: "", icone: "", inicial: 0, criada: "" }], movimentos: [], dividas: [], notas: [], beneficio_movs: [], controle_acoes: [] });
 
 describe("regras do orçamento", () => {
+  it("VA/VR não entram na renda nem no saldo, e têm saldo próprio", () => {
+    const d = base();
+    d.rendas.push({ id: "va", nome: "VA", valor: 800, tipo: "Benefícios", mes: null });
+    d.beneficio_movs = [{ id: "1", beneficio: "VA", tipo: "Recebimento", data: "2026-11-01", valor: 800, descricao: "" }, { id: "2", beneficio: "VA", tipo: "Uso", data: "2026-11-10", valor: 300, descricao: "" }];
+    const r = resumo(d, "2026-11", "2026-11");
+    expect(r.receitas).toBe(3200);
+    expect(saldoBeneficios(d, "2026-11")[0]).toMatchObject({ previsto: 800, recebidoMes: 800, usadoMes: 300, saldo: 500 });
+  });
+  it("rendas extraordinárias entram só no mês informado e não alteram o salário fixo", () => {
+    const d = base();
+    d.rendas.push({ id: "13", nome: "13º", valor: 3000, tipo: "Rendas Extraordinárias", mes: "2026-12" });
+    d.rendas.push({ id: "b", nome: "Comissão", valor: 500, tipo: "Outras Rendas", mes: null });
+    expect(resumo(d, "2026-11", "2026-11").receitas).toBe(3000 + 500 + 200);
+    expect(resumo(d, "2026-12", "2026-11").extraordinarias).toBe(3000);
+    expect(salarioFixo(d)).toBe(3000);
+  });
   it("receitas = renda fixa + receitas extras; despesas = fixas + parcelas + variáveis + faturas", () => {
     const r = resumo(base(), "2026-11", "2026-11");
     expect(r.receitas).toBe(3200);

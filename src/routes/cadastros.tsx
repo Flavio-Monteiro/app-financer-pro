@@ -3,17 +3,19 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, useApp } from "@/components/app/AppShell";
-import { Crud, type R } from "@/components/app/Crud";
+import { Crud, mf, type R } from "@/components/app/Crud";
+import { Beneficios } from "@/components/app/Beneficios";
 import { Panel } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { brl, CLASSIF, divisaoRenda, type Divisao } from "@/lib/finance";
+import { brl, CLASSIF, divisaoRenda, mesAtual, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
+import { Kpi } from "@/components/app/ui";
 import { salvarPrefs } from "@/lib/dados";
 
 export const Route = createFileRoute("/cadastros")({
-  head: () => ({ meta: [{ title: "Rendas & Categorias — Orçamento Familiar Pro" }, { name: "description", content: "Rendas da família, divisão da renda em percentuais e categorias." },
-    { property: "og:title", content: "Rendas & Categorias — Orçamento Familiar Pro" }, { property: "og:description", content: "Rendas, divisão da renda e categorias." }] }),
+  head: () => ({ meta: [{ title: "Rendas & Categorias — Finanças Familiar PRO" }, { name: "description", content: "Rendas da família, divisão da renda em percentuais e categorias." },
+    { property: "og:title", content: "Rendas & Categorias — Finanças Familiar PRO" }, { property: "og:description", content: "Rendas, divisão da renda e categorias." }] }),
   component: () => <AppShell comMes={false} titulo="Rendas & Categorias" emoji="💰" sub="Cadastre suas rendas, defina quanto separar de cada parte e organize as categorias."><Pagina /></AppShell>,
 });
 
@@ -52,18 +54,34 @@ function DivisaoPainel() {
   );
 }
 
+function ResumoRendas() {
+  const { dados } = useApp(); const r = rendasDoMes(dados, mesAtual()); const b = saldoBeneficios(dados);
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Kpi titulo="Salário fixo" icone="💼" cor="blue" valor={brl(r.salario)} sub="todo mês" />
+      <Kpi titulo="Outras Rendas" icone="➕" cor="green" valor={brl(r.outras)} sub="bônus, comissões, extras" />
+      <Kpi titulo="Extraordinárias" icone="🎁" cor="purple" valor={brl(r.extraordinarias)} sub="neste mês (13º, férias…)" />
+      <Kpi titulo="Benefícios VA/VR" icone="🍽️" cor="teal" valor={brl(b.reduce((s, x) => s + x.saldo, 0))} sub="saldo disponível · fora do dinheiro" />
+    </div>
+  );
+}
+
 function Pagina() {
   const { dados } = useApp(); const cl = [...CLASSIF];
   return (
     <Tabs defaultValue="rendas">
-      <TabsList className="flex-wrap"><TabsTrigger value="rendas">💰 Rendas</TabsTrigger><TabsTrigger value="cats">🏷️ Categorias</TabsTrigger></TabsList>
+      <TabsList className="flex-wrap"><TabsTrigger value="rendas">💰 Rendas</TabsTrigger><TabsTrigger value="benef">🍽️ Benefícios VA/VR</TabsTrigger><TabsTrigger value="cats">🏷️ Categorias</TabsTrigger></TabsList>
       <TabsContent value="rendas" className="grid gap-5">
-        <Crud tabela="rendas" rows={dados.rendas as unknown as R[]} padrao={{ nome: "", valor: 0 }}
-          dica="Rendas que entram todo mês (salário, pensão…). Rendas pontuais: lance como “Receita extra” em Despesas Variáveis."
-          campos={[{ k: "nome", label: "Nome da renda", tipo: "text" }, { k: "valor", label: "Valor mensal", tipo: "money" }]}
-          cols={[{ titulo: "Renda", render: (r) => String(r.nome) }, { titulo: "Valor mensal", render: (r) => Number(r.valor), dinheiro: true }]} />
+        <ResumoRendas />
+        <Crud tabela="rendas" rows={[...dados.rendas].sort((a, b) => TIPOS_RENDA.indexOf(a.tipo as never) - TIPOS_RENDA.indexOf(b.tipo as never)) as unknown as R[]} padrao={{ nome: "", valor: 0, tipo: "Salário fixo", mes: null }}
+          dica={<>Cada tipo fica separado do salário fixo. <b>Outras Rendas</b>: bonificações, comissões, trabalhos extras. <b>Rendas Extraordinárias</b>: 13º, férias, recebimentos eventuais (informe o mês). <b>Benefícios</b>: VA e VR — não somam ao dinheiro do mês; controle na aba “Benefícios VA/VR”. Sem mês = entra todo mês.</>}
+          campos={[{ k: "tipo", label: "Tipo de entrada", tipo: "select", opcoes: [...TIPOS_RENDA] }, { k: "nome", label: "Nome (ex.: Salário, Comissão, 13º, VA, VR)", tipo: "text" },
+            { k: "valor", label: "Valor", tipo: "money" }, { k: "mes", label: "Mês (vazio = todo mês)", tipo: "month", opcional: true }]}
+          cols={[{ titulo: "Tipo", render: (r) => String(r.tipo || "Salário fixo"), className: (r) => (r.tipo === "Benefícios" ? "text-teal3 font-semibold" : r.tipo === "Salário fixo" ? "font-semibold" : "text-primary font-semibold") },
+            { titulo: "Renda", render: (r) => String(r.nome) }, { titulo: "Valor", render: (r) => Number(r.valor), dinheiro: true }, { titulo: "Quando", render: (r) => (r.mes ? mf(r.mes) : "todo mês") }]} />
         <DivisaoPainel />
       </TabsContent>
+      <TabsContent value="benef"><Beneficios /></TabsContent>
       <TabsContent value="cats"><Crud tabela="categorias" rows={[...dados.categorias].sort((a, b) => a.nome.localeCompare(b.nome)) as unknown as R[]} padrao={{ nome: "", classificacao: "Essencial", limite: 0 }}
         dica="Defina limites para receber alertas em Controle & Cortes."
         campos={[{ k: "nome", label: "Categoria", tipo: "text" }, { k: "classificacao", label: "Classificação padrão", tipo: "select", opcoes: cl }, { k: "limite", label: "Limite mensal (0 = sem limite)", tipo: "money" }]}

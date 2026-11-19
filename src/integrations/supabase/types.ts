@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      beneficio_movs: {
+        Row: {
+          beneficio: string
+          created_at: string
+          data: string
+          descricao: string
+          id: string
+          tipo: string
+          user_id: string
+          valor: number
+        }
+        Insert: {
+          beneficio?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          tipo?: string
+          user_id?: string
+          valor?: number
+        }
+        Update: {
+          beneficio?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          tipo?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           classificacao: string
@@ -34,6 +67,33 @@ export type Database = {
           id?: string
           limite?: number
           nome?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      controle_acoes: {
+        Row: {
+          chave: string
+          id: string
+          mes: string
+          texto: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chave: string
+          id?: string
+          mes: string
+          texto?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          chave?: string
+          id?: string
+          mes?: string
+          texto?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -344,21 +404,27 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          mes: string | null
           nome: string
+          tipo: string
           user_id: string
           valor: number
         }
         Insert: {
           created_at?: string
           id?: string
+          mes?: string | null
           nome?: string
+          tipo?: string
           user_id?: string
           valor?: number
         }
         Update: {
           created_at?: string
           id?: string
+          mes?: string | null
           nome?: string
+          tipo?: string
           user_id?: string
           valor?: number
         }

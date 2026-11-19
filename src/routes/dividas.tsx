@@ -9,8 +9,8 @@ import { addMeses, brl, nomeMes, parcelasMes, pct, quitar, type Divida } from "@
 import { excluir, salvar } from "@/lib/dados";
 
 export const Route = createFileRoute("/dividas")({
-  head: () => ({ meta: [{ title: "Dívidas — Orçamento Familiar Pro" }, { name: "description", content: "Veja quanto os juros custam e qual dívida quitar primeiro." },
-    { property: "og:title", content: "Dívidas — Orçamento Familiar Pro" }, { property: "og:description", content: "Veja quanto os juros custam e qual dívida quitar primeiro." }] }),
+  head: () => ({ meta: [{ title: "Dívidas — Finanças Familiar PRO" }, { name: "description", content: "Veja quanto os juros custam e qual dívida quitar primeiro." },
+    { property: "og:title", content: "Dívidas — Finanças Familiar PRO" }, { property: "og:description", content: "Veja quanto os juros custam e qual dívida quitar primeiro." }] }),
   component: () => <AppShell titulo="Dívidas: juros e prioridade" emoji="🧾" sub="Veja quanto os juros custam e qual dívida quitar primeiro (maior taxa primeiro)."><Pagina /></AppShell>,
 });
 

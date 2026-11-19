@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/app/AppShell";
 
 export const Route = createFileRoute("/guia")({
-  head: () => ({ meta: [{ title: "Guia de uso — Orçamento Familiar Pro" }, { name: "description", content: "Aprenda a usar o Orçamento Familiar em poucos minutos." },
-    { property: "og:title", content: "Guia de uso — Orçamento Familiar Pro" }, { property: "og:description", content: "Aprenda a usar o Orçamento Familiar em poucos minutos." }] }),
+  head: () => ({ meta: [{ title: "Guia de uso — Finanças Familiar PRO" }, { name: "description", content: "Aprenda a usar o Orçamento Familiar em poucos minutos." },
+    { property: "og:title", content: "Guia de uso — Finanças Familiar PRO" }, { property: "og:description", content: "Aprenda a usar o Orçamento Familiar em poucos minutos." }] }),
   component: () => (
     <AppShell comMes={false} titulo="Guia de uso" emoji="📘" sub="Aprenda a usar o sistema e tirar o máximo dele em poucos minutos.">
       <article className="guia rounded-2xl border bg-card p-6 text-[15px] leading-relaxed shadow-soft md:p-8 [&_.dica]:my-4 [&_.dica]:rounded-xl [&_.dica]:border [&_.dica]:bg-surface2 [&_.dica]:p-4 [&_h1]:mb-2 [&_h1]:text-2xl [&_h1]:font-black [&_h2]:mb-2 [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-primary [&_li]:mb-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"

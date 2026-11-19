@@ -5,8 +5,8 @@ import { Area, AreaChart, Bar, BarChart, BarrasH, Box, CartesianGrid, Cell, COR,
 import { addMeses, brl, diasNoMes, gastosDetalhados, lancMes, mesAtual, nomeMes, pct, porCategoria, resumo } from "@/lib/finance";
 
 export const Route = createFileRoute("/analises")({
-  head: () => ({ meta: [{ title: "Análises — Orçamento Familiar Pro" }, { name: "description", content: "Gráficos de essenciais, categorias, ritmo de gastos e taxa de poupança." },
-    { property: "og:title", content: "Análises — Orçamento Familiar Pro" }, { property: "og:description", content: "Gráficos de essenciais, categorias, ritmo de gastos e taxa de poupança." }] }),
+  head: () => ({ meta: [{ title: "Análises — Finanças Familiar PRO" }, { name: "description", content: "Gráficos de essenciais, categorias, ritmo de gastos e taxa de poupança." },
+    { property: "og:title", content: "Análises — Finanças Familiar PRO" }, { property: "og:description", content: "Gráficos de essenciais, categorias, ritmo de gastos e taxa de poupança." }] }),
   component: () => <AppShell titulo="Análises & Gráficos" emoji="📈" sub="Entenda para onde vai seu dinheiro: essenciais, categorias, ritmo e poupança."><Pagina /></AppShell>,
 });
 

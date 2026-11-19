@@ -33,7 +33,7 @@ export async function restaurarBackup(userId: string, arquivo: File) {
   const mapa: Record<string, string> = {};
   const metas = (b.metas ?? []).map((m: Record<string, unknown>) => { const id = crypto.randomUUID(); mapa[String(m.id)] = id; return { ...m, id }; });
   const limpo = (rows: Record<string, unknown>[] = []) => rows.map(({ id: _i, ...x }) => x);
-  for (const t of ["categorias", "rendas", "fixas", "parcelados", "lancamentos", "dividas", "notas"] as const) if (Array.isArray(b[t]) && b[t].length) await inserirMuitos(t, limpo(b[t]));
+  for (const t of ["categorias", "rendas", "fixas", "parcelados", "lancamentos", "dividas", "notas", "beneficio_movs", "controle_acoes"] as const) if (Array.isArray(b[t]) && b[t].length) await inserirMuitos(t, limpo(b[t]));
   if (metas.length) await inserirMuitos("metas", metas);
   const movs = limpo(b.movimentos).filter((m) => mapa[String(m.meta_id)]).map((m) => ({ ...m, meta_id: mapa[String(m.meta_id)] }));
   if (movs.length) await inserirMuitos("movimentos", movs);
