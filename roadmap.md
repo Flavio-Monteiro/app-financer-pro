@@ -6,12 +6,12 @@
 - [x] Income split percentages (e.g. Essencial 40%, Lazer 15%, Investimentos 45%), auto values from registered income
 - [x] Variable-spending limit must not count as an expense when nothing was spent
 - [x] Tabs: Despesas Variáveis / Fixas / Parceladas (move out of Lançamentos/Cadastros)
-- [ ] Redesign interface to match the attached "Painel Financeiro Familiar Moderno" image
-- [ ] Income types: Outras Rendas, Rendas Extraordinárias, Benefícios (VA/VR) kept apart from fixed salary
-- [ ] VA/VR: not money income, own control (received, used, balance); review dashboard/cash flow/reports
-- [ ] Controle & Cortes: "O que fazer" column editable by the user
-- [ ] Redesign Controle & Cortes to match the second reference image
-- [ ] Rendas: show Benefícios in the summary cards after adding
-- [ ] Income split: compare with real expenses, show % needed to cover them and a suggested split
-- [ ] Light theme: fix unreadable text on colored backgrounds
-- [ ] Income split analysis follows the selected month (month picker on Rendas & Categorias)
+- [x] Redesign interface to match the attached "Painel Financeiro Familiar Moderno" image
+- [x] Income types: Outras Rendas, Rendas Extraordinárias, Benefícios (VA/VR) kept apart from fixed salary
+- [x] VA/VR: not money income, own control (received, used, balance); review dashboard/cash flow/reports
+- [x] Controle & Cortes: "O que fazer" column editable by the user
+- [x] Redesign Controle & Cortes to match the second reference image
+- [x] Rendas: show Benefícios in the summary cards after adding
+- [x] Income split: compare with real expenses, show % needed to cover them and a suggested split
+- [x] Light theme: fix unreadable text on colored backgrounds
+- [x] Income split analysis follows the selected month (month picker on Rendas & Categorias)
