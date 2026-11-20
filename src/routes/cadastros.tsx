@@ -9,7 +9,7 @@ import { Panel } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { brl, CLASSIF, divisaoRenda, mesAtual, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
+import { analisarDivisao, brl, CLASSIF, divisaoRenda, mesAtual, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
 import { Kpi } from "@/components/app/ui";
 import { salvarPrefs } from "@/lib/dados";
 
@@ -20,6 +20,39 @@ export const Route = createFileRoute("/cadastros")({
 });
 
 const SUGESTAO: Divisao[] = [{ nome: "Essencial", pct: 50 }, { nome: "Lazer", pct: 15 }, { nome: "Investimentos", pct: 20 }, { nome: "Reserva", pct: 15 }];
+
+function AnaliseDivisao({ itens, onAplicar }: { itens: Divisao[]; onAplicar: (d: Divisao[]) => void }) {
+  const { dados } = useApp(); const a = analisarDivisao(dados, mesAtual());
+  if (!a.renda) return null;
+  const pctDe = (re: RegExp) => itens.filter((x) => re.test(x.nome.toLowerCase())).reduce((s, x) => s + x.pct, 0);
+  const essAtual = pctDe(/essenc/); const lazAtual = pctDe(/lazer/);
+  const linhas = [
+    { nome: "Essencial (contas + dívidas)", gasto: a.essencial, nec: a.necEss, atual: essAtual },
+    { nome: "Lazer / não essenciais", gasto: a.naoEssencial, nec: a.necLazer, atual: lazAtual },
+  ];
+  return (
+    <div className="mt-4 grid gap-3 rounded-xl border bg-surface2 p-4">
+      <div className="font-extrabold">📐 Sua divisão cobre o que já está comprometido neste mês?</div>
+      <div className="grid gap-2 text-sm">
+        {linhas.map((l) => { const ok = l.atual >= l.nec;
+          return (
+            <div key={l.nome} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="min-w-48 flex-1 font-semibold">{l.nome}</span>
+              <span>gasto: <b>{brl(l.gasto)}</b></span>
+              <span>precisa de <b>{l.nec.toLocaleString("pt-BR")}%</b></span>
+              <span className={ok ? "font-bold text-good" : "font-bold text-bad"}>{ok ? `✔ você separou ${l.atual}%` : `✖ você separou ${l.atual}% — faltam ${brl(((l.nec - l.atual) / 100) * a.renda)}`}</span>
+            </div>
+          ); })}
+        {a.falta > 0 && <div className="font-bold text-bad">⚠ As despesas passam a renda em {brl(a.falta)}: nenhuma divisão cobre tudo — veja Controle & Cortes.</div>}
+      </div>
+      <div className="text-sm font-semibold">Sugestão de acordo com a sua situação:</div>
+      <div className="grid gap-1 text-sm sm:grid-cols-2">
+        {a.sugestao.map((s) => <div key={s.nome} className="flex justify-between rounded-lg bg-card px-3 py-1.5"><span>{s.nome}</span><b className="tabular-nums">{s.pct.toLocaleString("pt-BR")}% = {brl((s.pct / 100) * a.renda)}</b></div>)}
+      </div>
+      <Button variant="soft" size="sm" className="justify-self-start" onClick={() => onAplicar(a.sugestao)}>Usar esta sugestão</Button>
+    </div>
+  );
+}
 
 function DivisaoPainel() {
   const { user, dados, recarregar } = useApp();
@@ -40,6 +73,7 @@ function DivisaoPainel() {
           </div>
         ))}
       </div>
+      <AnaliseDivisao itens={itens} onAplicar={setItens} />
       <div className={`mt-3 text-sm font-bold ${calc.totalPct > 100 ? "text-bad" : calc.totalPct === 100 ? "text-good" : "text-warn"}`}>
         Total: {calc.totalPct.toLocaleString("pt-BR")}% {calc.totalPct > 100 ? "— passou de 100%" : calc.totalPct < 100 ? `— sobram ${brl(calc.livre)} sem destino` : "— renda toda distribuída ✔"}
       </div>
@@ -61,7 +95,8 @@ function ResumoRendas() {
       <Kpi titulo="Salário fixo" icone="💼" cor="blue" valor={brl(r.salario)} sub="todo mês" />
       <Kpi titulo="Outras Rendas" icone="➕" cor="green" valor={brl(r.outras)} sub="bônus, comissões, extras" />
       <Kpi titulo="Extraordinárias" icone="🎁" cor="purple" valor={brl(r.extraordinarias)} sub="neste mês (13º, férias…)" />
-      <Kpi titulo="Benefícios VA/VR" icone="🍽️" cor="teal" valor={brl(b.reduce((s, x) => s + x.saldo, 0))} sub="saldo disponível · fora do dinheiro" />
+      <Kpi titulo="Benefícios VA/VR" icone="🍽️" cor="teal" valor={brl(dados.rendas.filter((x) => x.tipo === "Benefícios").reduce((s, x) => s + Number(x.valor), 0))}
+        sub={`por mês · saldo ${brl(b.reduce((s, x) => s + x.saldo, 0))} · fora do dinheiro`} />
     </div>
   );
 }

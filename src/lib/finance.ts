@@ -118,6 +118,23 @@ export function divisaoRenda(d: Dados) {
   return { renda, itens, totalPct: total, livre: renda - itens.reduce((s, x) => s + x.valor, 0) };
 }
 
+/** Real monthly needs vs. the user's split, plus a suggested split that covers what is owed. */
+export function analisarDivisao(d: Dados, m: string) {
+  const renda = rendaBase(d) || 0;
+  const g = gastosDetalhados(d, m);
+  const dividas = d.dividas.reduce((s, x) => s + Number(x.pagamento || 0), 0);
+  const essencial = g.filter((x) => x.classif === "Essencial").reduce((s, x) => s + x.valor, 0) + dividas;
+  const naoEssencial = g.filter((x) => x.classif !== "Essencial").reduce((s, x) => s + x.valor, 0);
+  const p = (v: number) => (renda ? Math.ceil((v / renda) * 1000) / 10 : 0);
+  const necEss = p(essencial), necLazer = p(naoEssencial);
+  // suggestion: cover essentials first, then leisure (capped at 15%), remaining split 60/40 investments/reserve
+  let ess = Math.min(100, necEss); let lazer = Math.min(necLazer, 15, 100 - ess); const resto = Math.max(0, 100 - ess - lazer);
+  const invest = Math.round(resto * 0.6 * 10) / 10; const reserva = Math.round((resto - invest) * 10) / 10;
+  ess = Math.round(ess * 10) / 10; lazer = Math.round(lazer * 10) / 10;
+  const sugestao: Divisao[] = [{ nome: "Essencial", pct: ess }, { nome: "Lazer", pct: lazer }, { nome: "Investimentos", pct: invest }, { nome: "Reserva", pct: reserva }];
+  return { renda, essencial, naoEssencial, dividas, necEss, necLazer, falta: Math.max(0, essencial + naoEssencial - renda), sugestao };
+}
+
 export type Gasto = { desc: string; cat: string; classif: string; tipo: string; valor: number };
 export function gastosDetalhados(d: Dados, m: string): Gasto[] {
   return [

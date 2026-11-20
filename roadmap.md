@@ -10,3 +10,7 @@
 - [ ] Income types: Outras Rendas, Rendas Extraordinárias, Benefícios (VA/VR) kept apart from fixed salary
 - [ ] VA/VR: not money income, own control (received, used, balance); review dashboard/cash flow/reports
 - [ ] Controle & Cortes: "O que fazer" column editable by the user
+- [ ] Redesign Controle & Cortes to match the second reference image
+- [ ] Rendas: show Benefícios in the summary cards after adding
+- [ ] Income split: compare with real expenses, show % needed to cover them and a suggested split
+- [ ] Light theme: fix unreadable text on colored backgrounds

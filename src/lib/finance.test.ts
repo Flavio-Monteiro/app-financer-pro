@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resumo, parcelasMes, aporteNecessario, quitar, addMeses, brl, verificacoes, PREFS_PADRAO, divisaoRenda, saldoBeneficios, salarioFixo, type Dados } from "./finance";
+import { resumo, parcelasMes, aporteNecessario, quitar, addMeses, brl, verificacoes, PREFS_PADRAO, divisaoRenda, analisarDivisao, saldoBeneficios, salarioFixo, type Dados } from "./finance";
 
 const base = (): Dados => ({ prefs: { ...PREFS_PADRAO, teto_variaveis: 1000 }, rendas: [{ id: "r", nome: "Salário", valor: 3000, tipo: "Salário fixo", mes: null }], categorias: [],
   lancamentos: [{ id: "l1", data: "2026-11-03", descricao: "Mercado", categoria: "Alimentação", classificacao: "Essencial", bloco: "Variável", valor: 400, obs: "" },
@@ -9,6 +9,15 @@ const base = (): Dados => ({ prefs: { ...PREFS_PADRAO, teto_variaveis: 1000 }, r
   metas: [{ id: "m", nome: "Reserva", alvo: 1000, prazo: null, aporte: 2000, taxa: 0, cor: "", icone: "", inicial: 0, criada: "" }], movimentos: [], dividas: [], notas: [], beneficio_movs: [], controle_acoes: [] });
 
 describe("regras do orçamento", () => {
+  it("divisão sugerida cobre as despesas essenciais e dívidas primeiro", () => {
+    const d = base(); d.dividas = [{ id: "x", descricao: "Cartão", saldo: 1000, taxa: 0.1, pagamento: 300 }];
+    const a = analisarDivisao(d, "2026-11");
+    // essenciais: aluguel 1200 + mercado 400 + dívida 300 = 1900 de 3000 → 63,4%
+    expect(a.essencial).toBe(1900);
+    expect(a.necEss).toBe(63.4);
+    expect(a.sugestao[0].pct).toBe(63.4);
+    expect(a.sugestao.reduce((s, x) => s + x.pct, 0)).toBeCloseTo(100, 1);
+  });
   it("VA/VR não entram na renda nem no saldo, e têm saldo próprio", () => {
     const d = base();
     d.rendas.push({ id: "va", nome: "VA", valor: 800, tipo: "Benefícios", mes: null });
