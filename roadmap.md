@@ -14,3 +14,4 @@
 - [ ] Rendas: show Benefícios in the summary cards after adding
 - [ ] Income split: compare with real expenses, show % needed to cover them and a suggested split
 - [ ] Light theme: fix unreadable text on colored backgrounds
+- [ ] Income split analysis follows the selected month (month picker on Rendas & Categorias)

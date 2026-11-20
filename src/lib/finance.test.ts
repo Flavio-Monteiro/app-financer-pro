@@ -12,10 +12,10 @@ describe("regras do orçamento", () => {
   it("divisão sugerida cobre as despesas essenciais e dívidas primeiro", () => {
     const d = base(); d.dividas = [{ id: "x", descricao: "Cartão", saldo: 1000, taxa: 0.1, pagamento: 300 }];
     const a = analisarDivisao(d, "2026-11");
-    // essenciais: aluguel 1200 + mercado 400 + dívida 300 = 1900 de 3000 → 63,4%
+    // essenciais: aluguel 1200 + mercado 400 + dívida 300 = 1900 de 3200 (com receita extra) → 59,4%
     expect(a.essencial).toBe(1900);
-    expect(a.necEss).toBe(63.4);
-    expect(a.sugestao[0].pct).toBe(63.4);
+    expect(a.necEss).toBe(59.4);
+    expect(a.sugestao[0].pct).toBe(59.4);
     expect(a.sugestao.reduce((s, x) => s + x.pct, 0)).toBeCloseTo(100, 1);
   });
   it("VA/VR não entram na renda nem no saldo, e têm saldo próprio", () => {

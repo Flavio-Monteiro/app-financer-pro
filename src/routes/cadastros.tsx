@@ -9,20 +9,20 @@ import { Panel } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { analisarDivisao, brl, CLASSIF, divisaoRenda, mesAtual, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
+import { nomeMes, analisarDivisao, brl, CLASSIF, divisaoRenda, mesAtual, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
 import { Kpi } from "@/components/app/ui";
 import { salvarPrefs } from "@/lib/dados";
 
 export const Route = createFileRoute("/cadastros")({
   head: () => ({ meta: [{ title: "Rendas & Categorias — Finanças Familiar PRO" }, { name: "description", content: "Rendas da família, divisão da renda em percentuais e categorias." },
     { property: "og:title", content: "Rendas & Categorias — Finanças Familiar PRO" }, { property: "og:description", content: "Rendas, divisão da renda e categorias." }] }),
-  component: () => <AppShell comMes={false} titulo="Rendas & Categorias" emoji="💰" sub="Cadastre suas rendas, defina quanto separar de cada parte e organize as categorias."><Pagina /></AppShell>,
+  component: () => <AppShell titulo="Rendas & Categorias" emoji="💰" sub="Cadastre suas rendas, defina quanto separar de cada parte e organize as categorias."><Pagina /></AppShell>,
 });
 
 const SUGESTAO: Divisao[] = [{ nome: "Essencial", pct: 50 }, { nome: "Lazer", pct: 15 }, { nome: "Investimentos", pct: 20 }, { nome: "Reserva", pct: 15 }];
 
 function AnaliseDivisao({ itens, onAplicar }: { itens: Divisao[]; onAplicar: (d: Divisao[]) => void }) {
-  const { dados } = useApp(); const a = analisarDivisao(dados, mesAtual());
+  const { dados, mes } = useApp(); const a = analisarDivisao(dados, mes);
   if (!a.renda) return null;
   const pctDe = (re: RegExp) => itens.filter((x) => re.test(x.nome.toLowerCase())).reduce((s, x) => s + x.pct, 0);
   const essAtual = pctDe(/essenc/); const lazAtual = pctDe(/lazer/);
@@ -32,7 +32,7 @@ function AnaliseDivisao({ itens, onAplicar }: { itens: Divisao[]; onAplicar: (d:
   ];
   return (
     <div className="mt-4 grid gap-3 rounded-xl border bg-surface2 p-4">
-      <div className="font-extrabold">📐 Sua divisão cobre o que já está comprometido neste mês?</div>
+      <div className="font-extrabold">📐 Sua divisão cobre o que está comprometido em {nomeMes(mes)}?</div><div className="-mt-2 text-xs text-muted-foreground">Renda do mês: {brl(a.renda)} · troque o mês no calendário para recalcular.</div>
       <div className="grid gap-2 text-sm">
         {linhas.map((l) => { const ok = l.atual >= l.nec;
           return (
@@ -89,7 +89,7 @@ function DivisaoPainel() {
 }
 
 function ResumoRendas() {
-  const { dados } = useApp(); const r = rendasDoMes(dados, mesAtual()); const b = saldoBeneficios(dados);
+  const { dados, mes } = useApp(); const r = rendasDoMes(dados, mes); const b = saldoBeneficios(dados);
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Kpi titulo="Salário fixo" icone="💼" cor="blue" valor={brl(r.salario)} sub="todo mês" />

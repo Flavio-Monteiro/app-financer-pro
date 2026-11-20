@@ -120,7 +120,7 @@ export function divisaoRenda(d: Dados) {
 
 /** Real monthly needs vs. the user's split, plus a suggested split that covers what is owed. */
 export function analisarDivisao(d: Dados, m: string) {
-  const renda = rendaBase(d) || 0;
+  const renda = rendasDoMes(d, m).total + lancMes(d, m, "Receita extra").reduce((s, l) => s + Number(l.valor), 0);
   const g = gastosDetalhados(d, m);
   const dividas = d.dividas.reduce((s, x) => s + Number(x.pagamento || 0), 0);
   const essencial = g.filter((x) => x.classif === "Essencial").reduce((s, x) => s + x.valor, 0) + dividas;
