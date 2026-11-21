@@ -365,6 +365,7 @@ export type Database = {
         Row: {
           boas_vindas: boolean
           divisao: Json
+          divisao_mensal: Json
           familia: string
           fat_projetado: number
           tema: string
@@ -377,6 +378,7 @@ export type Database = {
         Insert: {
           boas_vindas?: boolean
           divisao?: Json
+          divisao_mensal?: Json
           familia?: string
           fat_projetado?: number
           tema?: string
@@ -389,6 +391,7 @@ export type Database = {
         Update: {
           boas_vindas?: boolean
           divisao?: Json
+          divisao_mensal?: Json
           familia?: string
           fat_projetado?: number
           tema?: string

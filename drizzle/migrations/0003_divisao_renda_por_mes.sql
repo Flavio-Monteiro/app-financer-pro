@@ -1,0 +1,1 @@
+ALTER TABLE public.preferencias ADD COLUMN divisao_mensal jsonb NOT NULL DEFAULT '{}'::jsonb;

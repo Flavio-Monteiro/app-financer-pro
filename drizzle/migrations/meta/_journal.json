@@ -22,6 +22,13 @@
       "when": 1795072304565,
       "tag": "0002_tipos_renda_beneficios_acoes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795303848573,
+      "tag": "0003_divisao_renda_por_mes",
+      "breakpoints": true
     }
   ]
 }
