@@ -17,3 +17,4 @@
 - [x] Income split analysis follows the selected month (month picker on Rendas & Categorias)
 - [x] Save independent income split percentages per month
 - [ ] Python/PyQt6 ZIP for Windows without login or Cloud integration — blocked: this environment supports the web app, not a native PyQt6 rebuild or Windows packaging
+- [ ] Add downloadable Word prompt for a faithful PyQt6 Windows rebuild in Guia de uso
