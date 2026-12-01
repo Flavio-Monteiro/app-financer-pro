@@ -35,3 +35,4 @@ use the editor.
 - Pages wrap themselves in AppShell (auth guard, sidebar, mobile tab bar, month store) instead of a layout route — keeps "/" as the dashboard.
 - tsconfig strictness extras (noUncheckedIndexedAccess, exactOptionalPropertyTypes, etc.) are off — the ported code relies on loose indexing.
 <!-- AGENT-MEMORY:END -->
+- Store month-specific income splits in preferences.divisao_mensal keyed by YYYY-MM, using the legacy split only as an unsaved starting template; this preserves existing plans without cross-month edits.

@@ -5,7 +5,7 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 const MESES_LONGO = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 export type Divisao = { nome: string; pct: number };
-export type Prefs = { divisao: Divisao[]; familia: string; tema: string; teto_variaveis: number; var_projetado: number; fat_projetado: number; teto_comprometimento: number; boas_vindas: boolean };
+export type Prefs = { divisao: Divisao[]; divisao_mensal?: Record<string, Divisao[]>; familia: string; tema: string; teto_variaveis: number; var_projetado: number; fat_projetado: number; teto_comprometimento: number; boas_vindas: boolean };
 export const TIPOS_RENDA = ["Salário fixo", "Outras Rendas", "Rendas Extraordinárias", "Benefícios"] as const;
 export type Renda = { id: string; nome: string; valor: number; tipo: string; mes: string | null };
 export type BeneficioMov = { id: string; beneficio: string; tipo: string; data: string; valor: number; descricao: string };
@@ -111,9 +111,12 @@ export function resumo(d: Dados, m: string, hoje = mesAtual()) {
 }
 
 /** Splits the registered monthly income by the user's percentages. */
-export function divisaoRenda(d: Dados) {
-  const renda = rendaBase(d);
-  const itens = (d.prefs.divisao ?? []).map((x) => ({ ...x, valor: (renda * (Number(x.pct) || 0)) / 100 }));
+export function divisaoDoMes(p: Prefs, m: string): Divisao[] {
+  return p.divisao_mensal?.[m] ?? p.divisao ?? [];
+}
+export function divisaoRenda(d: Dados, m?: string) {
+  const renda = m ? rendasDoMes(d, m).total + lancMes(d, m, "Receita extra").reduce((s, l) => s + Number(l.valor), 0) : rendaBase(d);
+  const itens = (m ? divisaoDoMes(d.prefs, m) : d.prefs.divisao ?? []).map((x) => ({ ...x, valor: (renda * (Number(x.pct) || 0)) / 100 }));
   const total = itens.reduce((s, x) => s + (Number(x.pct) || 0), 0);
   return { renda, itens, totalPct: total, livre: renda - itens.reduce((s, x) => s + x.valor, 0) };
 }

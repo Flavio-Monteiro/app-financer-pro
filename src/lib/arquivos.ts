@@ -28,7 +28,7 @@ export async function restaurarBackup(userId: string, arquivo: File) {
   if (b?.app !== "Orçamento Familiar Pro") throw new Error("Este arquivo não é um backup do Orçamento Familiar.");
   await limparTudo(userId);
   await supabase.from("categorias").delete().eq("user_id", userId);
-  if (b.prefs) { const { familia, tema, teto_variaveis, var_projetado, fat_projetado, teto_comprometimento } = b.prefs; await salvarPrefs(userId, { familia, tema, teto_variaveis, var_projetado, fat_projetado, teto_comprometimento, boas_vindas: true }); }
+  if (b.prefs) { const { familia, tema, teto_variaveis, var_projetado, fat_projetado, teto_comprometimento } = b.prefs; await salvarPrefs(userId, { familia, tema, teto_variaveis, var_projetado, fat_projetado, teto_comprometimento, divisao: b.prefs.divisao ?? [], divisao_mensal: b.prefs.divisao_mensal ?? {}, boas_vindas: true }); }
   // fresh ids (a backup may come from another account); metas get new ids and movimentos are remapped
   const mapa: Record<string, string> = {};
   const metas = (b.metas ?? []).map((m: Record<string, unknown>) => { const id = crypto.randomUUID(); mapa[String(m.id)] = id; return { ...m, id }; });

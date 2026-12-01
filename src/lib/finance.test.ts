@@ -9,6 +9,22 @@ const base = (): Dados => ({ prefs: { ...PREFS_PADRAO, teto_variaveis: 1000 }, r
   metas: [{ id: "m", nome: "Reserva", alvo: 1000, prazo: null, aporte: 2000, taxa: 0, cor: "", icone: "", inicial: 0, criada: "" }], movimentos: [], dividas: [], notas: [], beneficio_movs: [], controle_acoes: [] });
 
 describe("regras do orçamento", () => {
+  it("mantém divisões independentes entre novembro e dezembro", () => {
+    const d = base();
+    d.prefs.divisao_mensal = { "2026-11": [{ nome: "Essencial", pct: 40 }], "2026-12": [{ nome: "Essencial", pct: 70 }] };
+    expect(divisaoRenda(d, "2026-11").itens[0].valor).toBe(1280);
+    expect(divisaoRenda(d, "2026-12").itens[0].valor).toBe(2100);
+    d.prefs.divisao_mensal["2026-12"] = [{ nome: "Essencial", pct: 80 }];
+    expect(divisaoRenda(d, "2026-11").itens[0].pct).toBe(40);
+    expect(divisaoRenda(d, "2026-12").itens[0].pct).toBe(80);
+  });
+  it("preserva a divisão antiga como ponto de partida sem preencher outros meses", () => {
+    const d = base(); d.prefs.divisao = [{ nome: "Essencial", pct: 50 }];
+    d.prefs.divisao_mensal = { "2026-11": [] };
+    expect(divisaoRenda(d, "2026-11").itens).toEqual([]);
+    expect(divisaoRenda(d, "2026-12").itens[0].pct).toBe(50);
+    expect(d.prefs.divisao_mensal["2026-12"]).toBeUndefined();
+  });
   it("divisão sugerida cobre as despesas essenciais e dívidas primeiro", () => {
     const d = base(); d.dividas = [{ id: "x", descricao: "Cartão", saldo: 1000, taxa: 0.1, pagamento: 300 }];
     const a = analisarDivisao(d, "2026-11");

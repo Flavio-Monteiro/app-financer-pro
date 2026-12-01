@@ -9,13 +9,13 @@ import { Panel } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { nomeMes, analisarDivisao, brl, CLASSIF, divisaoRenda, mesAtual, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
+import { nomeMes, analisarDivisao, brl, CLASSIF, divisaoDoMes, divisaoRenda, rendasDoMes, saldoBeneficios, TIPOS_RENDA, type Divisao } from "@/lib/finance";
 import { Kpi } from "@/components/app/ui";
 import { salvarPrefs } from "@/lib/dados";
 
 export const Route = createFileRoute("/cadastros")({
   head: () => ({ meta: [{ title: "Rendas & Categorias — Finanças Familiar PRO" }, { name: "description", content: "Rendas da família, divisão da renda em percentuais e categorias." },
-    { property: "og:title", content: "Rendas & Categorias — Finanças Familiar PRO" }, { property: "og:description", content: "Rendas, divisão da renda e categorias." }] }),
+    { property: "og:title", content: "Rendas & Categorias — Finanças Familiar PRO" }, { property: "og:description", content: "Rendas, divisão da renda e categorias." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: () => <AppShell titulo="Rendas & Categorias" emoji="💰" sub="Cadastre suas rendas, defina quanto separar de cada parte e organize as categorias."><Pagina /></AppShell>,
 });
 
@@ -55,13 +55,15 @@ function AnaliseDivisao({ itens, onAplicar }: { itens: Divisao[]; onAplicar: (d:
 }
 
 function DivisaoPainel() {
-  const { user, dados, recarregar } = useApp();
-  const [itens, setItens] = useState<Divisao[]>(dados.prefs.divisao.length ? dados.prefs.divisao : SUGESTAO);
-  const calc = divisaoRenda({ ...dados, prefs: { ...dados.prefs, divisao: itens } });
+  const { user, dados, recarregar, mes } = useApp();
+  const inicial = divisaoDoMes(dados.prefs, mes);
+  const [itens, setItens] = useState<Divisao[]>(inicial.length || dados.prefs.divisao_mensal?.[mes] ? inicial : SUGESTAO);
+  const [salvando, setSalvando] = useState(false);
+  const calc = divisaoRenda({ ...dados, prefs: { ...dados.prefs, divisao_mensal: { ...dados.prefs.divisao_mensal, [mes]: itens } } }, mes);
   const set = (i: number, k: keyof Divisao, v: string) => setItens(itens.map((x, j) => (j === i ? { ...x, [k]: k === "pct" ? Number(v) || 0 : v } : x)));
   return (
-    <Panel titulo="Divisão da renda" icone="🥧">
-      <p className="mb-3 text-sm text-muted-foreground">Escolha quanto da renda vai para cada parte. Os valores são calculados sozinhos a partir da renda cadastrada ({brl(calc.renda)}).</p>
+    <Panel titulo={`Divisão da renda · ${nomeMes(mes)}`} icone="🥧">
+      <p className="mb-3 text-sm text-muted-foreground">Renda de {nomeMes(mes)}: {brl(calc.renda)} · {dados.prefs.divisao_mensal?.[mes] ? "Divisão salva neste mês" : "Divisão ainda não salva neste mês"}</p>
       <div className="grid gap-2">
         {calc.itens.map((x, i) => (
           <div key={i} className="grid grid-cols-[1fr_110px_130px_auto] items-center gap-2">
@@ -79,10 +81,15 @@ function DivisaoPainel() {
       </div>
       <div className="mt-3 flex flex-wrap gap-3">
         <Button variant="soft" onClick={() => setItens([...itens, { nome: "Nova parte", pct: 0 }])}><Plus /> Adicionar parte</Button>
-        <Button variant="hero" onClick={async () => {
+        <Button variant="hero" disabled={salvando} onClick={async () => {
           if (calc.totalPct > 100) return void toast.warning("A soma dos percentuais passou de 100%.");
-          await salvarPrefs(user.id, { divisao: itens.filter((x) => x.nome.trim()) }); await recarregar(); toast.success("Divisão salva");
-        }}>💾 Salvar divisão</Button>
+          setSalvando(true);
+          try {
+            await salvarPrefs(user.id, { divisao_mensal: { ...dados.prefs.divisao_mensal, [mes]: itens.filter((x) => x.nome.trim()) } });
+            await recarregar(); toast.success(`Divisão salva para ${nomeMes(mes)}`);
+          } catch (e) { toast.error("Não foi possível salvar: " + (e as Error).message); }
+          finally { setSalvando(false); }
+        }}>💾 {salvando ? "Salvando…" : "Salvar divisão do mês"}</Button>
       </div>
     </Panel>
   );
@@ -102,7 +109,7 @@ function ResumoRendas() {
 }
 
 function Pagina() {
-  const { dados } = useApp(); const cl = [...CLASSIF];
+  const { dados, mes } = useApp(); const cl = [...CLASSIF];
   return (
     <Tabs defaultValue="rendas">
       <TabsList className="flex-wrap"><TabsTrigger value="rendas">💰 Rendas</TabsTrigger><TabsTrigger value="benef">🍽️ Benefícios VA/VR</TabsTrigger><TabsTrigger value="cats">🏷️ Categorias</TabsTrigger></TabsList>
@@ -114,7 +121,7 @@ function Pagina() {
             { k: "valor", label: "Valor", tipo: "money" }, { k: "mes", label: "Mês (vazio = todo mês)", tipo: "month", opcional: true }]}
           cols={[{ titulo: "Tipo", render: (r) => String(r.tipo || "Salário fixo"), className: (r) => (r.tipo === "Benefícios" ? "text-teal3 font-semibold" : r.tipo === "Salário fixo" ? "font-semibold" : "text-primary font-semibold") },
             { titulo: "Renda", render: (r) => String(r.nome) }, { titulo: "Valor", render: (r) => Number(r.valor), dinheiro: true }, { titulo: "Quando", render: (r) => (r.mes ? mf(r.mes) : "todo mês") }]} />
-        <DivisaoPainel />
+        <DivisaoPainel key={mes} />
       </TabsContent>
       <TabsContent value="benef"><Beneficios /></TabsContent>
       <TabsContent value="cats"><Crud tabela="categorias" rows={[...dados.categorias].sort((a, b) => a.nome.localeCompare(b.nome)) as unknown as R[]} padrao={{ nome: "", classificacao: "Essencial", limite: 0 }}
